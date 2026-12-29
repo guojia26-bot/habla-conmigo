@@ -12229,7 +12229,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
     // 单词详情页
     function renderWordDetail() {
       const wordId = state.wordSlash.detailWordId;
-      const allWords = [...A1_WORDS, ...A2_WORDS, ...B1_WORDS, ...CITIZENSHIP_WORDS];
+      const allWords = [...A1_WORDS, ...A1_EXT, ...A1_EXT_2, ...A2_WORDS, ...A2_EXT, ...A2_EXT_2, ...A2_EXT_3, ...B1_WORDS, ...B1_EXT, ...B1_EXT_2, ...B1_EXT_3, ...B1_EXT_4, ...CITIZENSHIP_WORDS, ...CITIZENSHIP_EXT, ...CITIZENSHIP_EXT_2];
       const word = allWords.find(w => w.id === wordId);
       
       if (!word) {
@@ -12825,7 +12825,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
         type = '词根'; accentColor = 'purple'; glowClass = 'glow-purple';
       }
       
-      const allWords = [...A1_WORDS, ...A2_WORDS, ...B1_WORDS, ...CITIZENSHIP_WORDS];
+      const allWords = [...A1_WORDS, ...A1_EXT, ...A1_EXT_2, ...A2_WORDS, ...A2_EXT, ...A2_EXT_2, ...A2_EXT_3, ...B1_WORDS, ...B1_EXT, ...B1_EXT_2, ...B1_EXT_3, ...B1_EXT_4, ...CITIZENSHIP_WORDS, ...CITIZENSHIP_EXT, ...CITIZENSHIP_EXT_2];
       const relatedWords = allWords.filter(w => {
         const rootPattern = rootData.root.replace(/[-\/]/g, '').toLowerCase();
         return w.word.toLowerCase().includes(rootPattern.slice(0, 3));
@@ -13397,7 +13397,7 @@ ${starText}
     
     // 单独练习某个单词
     function startSingleWordLearning(wordId) {
-      const allWords = [...A1_WORDS, ...A2_WORDS, ...B1_WORDS, ...CITIZENSHIP_WORDS];
+      const allWords = [...A1_WORDS, ...A1_EXT, ...A1_EXT_2, ...A2_WORDS, ...A2_EXT, ...A2_EXT_2, ...A2_EXT_3, ...B1_WORDS, ...B1_EXT, ...B1_EXT_2, ...B1_EXT_3, ...B1_EXT_4, ...CITIZENSHIP_WORDS, ...CITIZENSHIP_EXT, ...CITIZENSHIP_EXT_2];
       const word = allWords.find(w => w.id === wordId);
       
       if (!word) return;
@@ -14336,7 +14336,7 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
     
     // 错题集页面
     function renderWrongBook() {
-      const allWords = [...A1_WORDS, ...A2_WORDS, ...B1_WORDS, ...CITIZENSHIP_WORDS];
+      const allWords = [...A1_WORDS, ...A1_EXT, ...A1_EXT_2, ...A2_WORDS, ...A2_EXT, ...A2_EXT_2, ...A2_EXT_3, ...B1_WORDS, ...B1_EXT, ...B1_EXT_2, ...B1_EXT_3, ...B1_EXT_4, ...CITIZENSHIP_WORDS, ...CITIZENSHIP_EXT, ...CITIZENSHIP_EXT_2];
       const wrongWords = state.wrongWordBook
         .map(id => allWords.find(w => w.id === id))
         .filter(w => w);
@@ -14424,7 +14424,7 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
     
     // 开始错题练习
     function startWrongBookLearning() {
-      const allWords = [...A1_WORDS, ...A2_WORDS, ...B1_WORDS, ...CITIZENSHIP_WORDS];
+      const allWords = [...A1_WORDS, ...A1_EXT, ...A1_EXT_2, ...A2_WORDS, ...A2_EXT, ...A2_EXT_2, ...A2_EXT_3, ...B1_WORDS, ...B1_EXT, ...B1_EXT_2, ...B1_EXT_3, ...B1_EXT_4, ...CITIZENSHIP_WORDS, ...CITIZENSHIP_EXT, ...CITIZENSHIP_EXT_2];
       const wrongWords = state.wrongWordBook
         .map(id => allWords.find(w => w.id === id))
         .filter(w => w);
@@ -14460,7 +14460,7 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
     
     // 重点词汇页面
     function renderStarredWords() {
-      const allWords = [...A1_WORDS, ...A2_WORDS, ...B1_WORDS, ...CITIZENSHIP_WORDS];
+      const allWords = [...A1_WORDS, ...A1_EXT, ...A1_EXT_2, ...A2_WORDS, ...A2_EXT, ...A2_EXT_2, ...A2_EXT_3, ...B1_WORDS, ...B1_EXT, ...B1_EXT_2, ...B1_EXT_3, ...B1_EXT_4, ...CITIZENSHIP_WORDS, ...CITIZENSHIP_EXT, ...CITIZENSHIP_EXT_2];
       const starredWords = state.starredWords
         .map(id => allWords.find(w => w.id === id))
         .filter(w => w);
@@ -14538,7 +14538,7 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
     
     // 开始重点词汇练习
     function startStarredLearning() {
-      const allWords = [...A1_WORDS, ...A2_WORDS, ...B1_WORDS, ...CITIZENSHIP_WORDS];
+      const allWords = [...A1_WORDS, ...A1_EXT, ...A1_EXT_2, ...A2_WORDS, ...A2_EXT, ...A2_EXT_2, ...A2_EXT_3, ...B1_WORDS, ...B1_EXT, ...B1_EXT_2, ...B1_EXT_3, ...B1_EXT_4, ...CITIZENSHIP_WORDS, ...CITIZENSHIP_EXT, ...CITIZENSHIP_EXT_2];
       const starredWords = state.starredWords
         .map(id => allWords.find(w => w.id === id))
         .filter(w => w);
