@@ -1368,26 +1368,8 @@
     // 注册 Service Worker（如果支持）
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        // 创建内联 Service Worker
-        const swCode = `
-          const CACHE_NAME = 'habla-v1';
-          const urlsToCache = [self.location.href];
-          
-          self.addEventListener('install', e => {
-            e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache)));
-            self.skipWaiting();
-          });
-          
-          self.addEventListener('fetch', e => {
-            e.respondWith(
-              caches.match(e.request).then(r => r || fetch(e.request).catch(() => caches.match(self.location.href)))
-            );
-          });
-        `;
-        const blob = new Blob([swCode], { type: 'application/javascript' });
-        const swUrl = URL.createObjectURL(blob);
-        
-        navigator.serviceWorker.register(swUrl).catch(() => {});
+        // 注册独立 Service Worker，实现真正的离线可用
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
     
@@ -2656,6 +2638,9 @@
         viewAllPrefixes: 'View all {count} prefixes →',
         viewAllSuffixes: 'View all {count} suffixes →',
         viewAllRootsBtn: 'View all {count} roots →',
+        allPrefixesTitle: 'All Prefixes',
+        allSuffixesTitle: 'All Suffixes',
+        allRootsTitle: 'All Roots',
         learningTips: 'Learning Tips',
         tip1: 'Break down unfamiliar words into roots and affixes',
         tip2: 'Learn one root to recognize many related words',
@@ -12159,8 +12144,8 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
         return renderWrongBook();
       } else if (ws.mode === 'starred') {
         return renderStarredWords();
-      } else if (ws.mode === 'settings') {
-        return renderWordSettings();
+      } else if (ws.mode === 'rootList') {
+        return renderRootList();
       } else if (ws.mode === 'detail') {
         return renderWordDetail();
       } else if (ws.mode === 'report') {
@@ -12696,6 +12681,47 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
                   <span>${t('tip3')}</span>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    
+    // 全部前缀/后缀/词根列表页
+    function renderRootList() {
+      const category = state.wordSlash.rootCategory || 'prefixes';
+      const map = {
+        prefixes: { list: WORD_ROOTS.prefixes, title: t('allPrefixesTitle'), color: 'var(--accent-blue-light)', bg: 'rgba(59,130,246,0.1)', icon: t('prefixLabel') },
+        suffixes: { list: WORD_ROOTS.suffixes, title: t('allSuffixesTitle'), color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.1)', icon: t('suffixLabel') },
+        roots: { list: WORD_ROOTS.roots, title: t('allRootsTitle'), color: 'var(--accent-purple)', bg: 'rgba(139,92,246,0.1)', icon: t('rootLabel') }
+      };
+      const conf = map[category] || map.prefixes;
+      const list = conf.list;
+      const backIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>`;
+      
+      return `
+        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+          <div class="absolute inset-0 overflow-hidden pointer-events-none">
+            <div class="absolute inset-0 bg-grid"></div>
+            <div class="glow-orb" style="top: -100px; left: 30%; width: 300px; height: 300px; background: rgba(236,72,153,0.15);"></div>
+          </div>
+          
+          <div class="p-6 relative z-10">
+            <button onclick="state.wordSlash.mode='roots';render()" class="flex items-center gap-1 mb-3 btn-press" style="color: var(--text-secondary);">
+              <span class="w-5 h-5">${backIcon}</span>
+              <span class="text-sm">${t('back')}</span>
+            </button>
+            <h1 class="text-xl font-bold">${conf.icon} ${conf.title} (${list.length}${t('rootsCount')})</h1>
+          </div>
+          
+          <div class="flex-1 overflow-auto px-4 pb-6 custom-scrollbar relative z-5">
+            <div class="grid grid-cols-2 gap-2">
+              ${list.map(r => `
+                <button onclick="showRootDetail('${r.id}')" class="p-3 rounded-xl text-left btn-press fade-in-up" style="background: ${conf.bg};">
+                  <div class="font-bold" style="color: ${conf.color};">${r.root}</div>
+                  <div class="text-sm" style="color: var(--text-secondary);">${r.meaning}</div>
+                </button>
+              `).join('')}
             </div>
           </div>
         </div>

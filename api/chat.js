@@ -1,3 +1,8 @@
+// 主备模型列表：首选轻量模型，失败时自动降级到大模型
+// 注意：llama-3.1-8b-instant / llama-3.3-70b-versatile 已于 2026-08 下线
+const MODELS = ['openai/gpt-oss-20b', 'openai/gpt-oss-120b'];
+const TIMEOUT_MS = 25000;
+
 export default async function handler(req, res) {
   // CORS 设置
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -12,60 +17,72 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { messages, system } = req.body;
+  const { messages, system } = req.body || {};
 
   if (!messages || !Array.isArray(messages)) {
-    return res.status(400).json({ 
-      content: [{ text: '请求格式错误，请重试' }] 
+    return res.status(400).json({
+      content: [{ text: '请求格式错误，请重试' }]
     });
   }
 
-  const fullMessages = system 
+  const apiKey = process.env.GROQ_API_KEY;
+
+  if (!apiKey) {
+    return res.status(200).json({
+      content: [{ text: '服务器配置错误：缺少API密钥，请联系管理员' }]
+    });
+  }
+
+  const fullMessages = system
     ? [{ role: 'system', content: system }, ...messages]
     : messages;
 
-  const apiKey = process.env.GROQ_API_KEY;
-  
-  if (!apiKey) {
-    return res.status(200).json({ 
-      content: [{ text: '服务器配置错误：缺少API密钥，请联系管理员' }] 
-    });
-  }
+  let lastError = '';
 
-  try {
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`
-      },
-      body: JSON.stringify({
-        model: 'llama-3.1-8b-instant', // 快速响应模型
-        messages: fullMessages,
-        max_tokens: 800,
-        temperature: 0.7
-      })
-    });
+  for (const model of MODELS) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      console.error('Groq API Error:', data);
-      return res.status(200).json({
-        content: [{ text: `AI服务暂时不可用: ${data.error?.message || '请稍后重试'}` }]
+    try {
+      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model,
+          messages: fullMessages,
+          max_tokens: 800,
+          temperature: 0.7
+        }),
+        signal: controller.signal
       });
+
+      clearTimeout(timer);
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        lastError = data.error?.message || `HTTP ${response.status}`;
+        console.error(`Groq API Error [${model}]:`, lastError);
+        // 模型不可用或请求非法时尝试下一个模型，其它错误直接终止
+        if (response.status === 404 || response.status === 400) continue;
+        break;
+      }
+
+      const text = data.choices?.[0]?.message?.content;
+      if (text) {
+        return res.status(200).json({ content: [{ text }] });
+      }
+      lastError = '空响应';
+    } catch (error) {
+      clearTimeout(timer);
+      lastError = error.name === 'AbortError' ? '请求超时' : (error.message || '网络错误');
+      console.error(`Groq Fetch Error [${model}]:`, lastError);
     }
-
-    const text = data.choices?.[0]?.message?.content || '抱歉，我没有理解，请再说一次。';
-
-    return res.status(200).json({
-      content: [{ text }]
-    });
-
-  } catch (error) {
-    console.error('Server Error:', error);
-    return res.status(200).json({
-      content: [{ text: '网络连接失败，请检查网络后重试' }]
-    });
   }
+
+  return res.status(200).json({
+    content: [{ text: `AI服务暂时不可用：${lastError || '请稍后重试'}` }]
+  });
 }
