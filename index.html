@@ -96,6 +96,13 @@
       --bg-tertiary: #111111;
       --bg-elevated: #161616;
       
+      /* 环境光晕（页面主背景，营造空间层次） */
+      --bg-aurora:
+        radial-gradient(58% 42% at 12% -8%, rgba(59,130,246,0.20) 0%, transparent 60%),
+        radial-gradient(48% 38% at 92% 2%, rgba(139,92,246,0.16) 0%, transparent 60%),
+        radial-gradient(70% 46% at 50% 112%, rgba(6,182,212,0.12) 0%, transparent 62%),
+        var(--bg-primary);
+      
       /* 边框层次 */
       --border-subtle: rgba(255,255,255,0.04);
       --border-default: rgba(255,255,255,0.08);
@@ -172,6 +179,13 @@
       --glow-blue: rgba(59, 130, 246, 0.15);
       --glow-purple: rgba(139, 92, 246, 0.12);
       --glow-cyan: rgba(6, 182, 212, 0.12);
+      
+      /* 环境光晕 - 浅色 */
+      --bg-aurora:
+        radial-gradient(58% 42% at 12% -8%, rgba(59,130,246,0.10) 0%, transparent 60%),
+        radial-gradient(48% 38% at 92% 2%, rgba(139,92,246,0.08) 0%, transparent 60%),
+        radial-gradient(70% 46% at 50% 112%, rgba(6,182,212,0.07) 0%, transparent 62%),
+        var(--bg-primary);
       
       /* 图标系统 - 浅色 */
       --icon-primary: rgba(0,0,0,0.8);
@@ -842,11 +856,14 @@
     /* ========== Premium 卡片组件 ========== */
     .card-premium {
       position: relative;
-      background: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%);
-      border: 1px solid var(--border-subtle);
-      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.055) 0%, rgba(255,255,255,0.018) 100%);
+      border: 1px solid var(--border-default);
+      border-radius: 22px;
       overflow: hidden;
-      transition: all 0.3s var(--ease-smooth);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 12px 30px -18px rgba(0,0,0,0.75);
+      transition: all 0.35s var(--ease-out);
     }
     .card-premium::before {
       content: '';
@@ -855,18 +872,20 @@
       left: 0;
       right: 0;
       height: 1px;
-      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 50%, transparent 100%);
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.12) 50%, transparent 100%);
     }
     .card-premium:hover {
-      background: rgba(255,255,255,0.05);
-      border-color: var(--border-default);
-      transform: translateY(-2px);
+      background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
+      border-color: rgba(96,165,250,0.35);
+      transform: translateY(-3px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 20px 44px -20px rgba(59,130,246,0.45);
     }
     
     /* 高亮卡片 */
     .card-highlight {
-      background: linear-gradient(135deg, rgba(59,130,246,0.08) 0%, rgba(139,92,246,0.04) 100%);
-      border-color: rgba(96,165,250,0.15);
+      background: linear-gradient(135deg, rgba(59,130,246,0.16) 0%, rgba(139,92,246,0.08) 100%);
+      border-color: rgba(96,165,250,0.28);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 16px 36px -20px rgba(59,130,246,0.5);
     }
     .card-highlight::after {
       content: '';
@@ -1227,13 +1246,15 @@
       align-items: center;
       gap: 4px;
       padding: 8px 16px;
-      border-radius: 14px;
-      transition: all 0.2s ease;
+      border-radius: 16px;
+      transition: all 0.25s var(--ease-out);
       color: var(--nav-text);
     }
+    .nav-item-premium:active { transform: scale(0.94); }
     .nav-item-premium.active {
       background: var(--nav-active-bg);
       color: var(--nav-active-text);
+      box-shadow: 0 0 0 1px rgba(96,165,250,0.18), 0 10px 22px -12px rgba(59,130,246,0.6);
     }
     .nav-item-premium svg {
       width: 22px;
@@ -10626,6 +10647,10 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
       const streak = getStreakDays();
       const checkedToday = hasCheckedInToday();
       
+      // 根据时段生成问候语
+      const _h = new Date().getHours();
+      const greeting = _h < 6 ? '¡Buenas noches!' : _h < 12 ? '¡Buenos días!' : _h < 20 ? '¡Buenas tardes!' : '¡Buenas noches!';
+      
       // 获取用户的伴侣/朋友及关系数据
       const myCompanion = state.relationData?.currentCompanion ? CHARACTERS[state.relationData.currentCompanion] : null;
       const myRel = myCompanion ? getRelationship(myCompanion.id) : null;
@@ -10654,7 +10679,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
       };
       
       return `
-        <div class="h-full flex flex-col relative" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col relative" style="background: var(--bg-aurora);">
           <!-- 背景装饰 -->
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <!-- 网格 -->
@@ -10682,6 +10707,20 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
           
           <!-- 内容区域 -->
           <div class="flex-1 overflow-auto px-4 pb-24 custom-scrollbar relative z-5">
+            <!-- 欢迎 Hero -->
+            <div class="relative mb-5 fade-in-up overflow-hidden" style="animation-delay: 0.03s; border-radius: 24px; padding: 20px; background: linear-gradient(135deg, rgba(59,130,246,0.22) 0%, rgba(139,92,246,0.14) 55%, rgba(6,182,212,0.10) 100%); border: 1px solid rgba(96,165,250,0.25);">
+              <div class="absolute pointer-events-none" style="top:-40px; right:-24px; width:150px; height:150px; background: radial-gradient(circle, rgba(96,165,250,0.42), transparent 70%);"></div>
+              <div class="absolute pointer-events-none" style="bottom:-48px; left:-32px; width:130px; height:130px; background: radial-gradient(circle, rgba(139,92,246,0.32), transparent 70%);"></div>
+              <div class="relative flex items-start justify-between gap-3">
+                <div>
+                  <div class="text-xs font-semibold mb-1" style="color: var(--accent-blue-light); letter-spacing: 0.06em;">${greeting}</div>
+                  <div class="font-display text-2xl font-bold mb-1">${user.name}</div>
+                  <div class="text-sm" style="color: var(--text-secondary);">${t('heroTagline') || (state?.language === 'en' ? 'Small steps every day — speak and win.' : '每天进步一点点，开口就是胜利')}</div>
+                </div>
+                <div class="icon-premium icon-xl icon-blue shrink-0">${icons.flame}</div>
+              </div>
+            </div>
+            
             <!-- 统计卡片 -->
             <div onclick="state.view='stats';render()" class="grid grid-cols-2 gap-3 mb-5 cursor-pointer fade-in-up" style="animation-delay: 0.05s;">
               <div class="card-premium p-4">
@@ -10986,7 +11025,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <!-- 背景装饰 -->
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
@@ -11077,7 +11116,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb" style="top: -100px; left: 30%; width: 300px; height: 300px; background: rgba(236,72,153,0.15);"></div>
@@ -11220,7 +11259,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb glow-blue" style="top: -100px; right: 20%; width: 300px; height: 300px;"></div>
@@ -11373,7 +11412,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
       ];
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb glow-blue" style="top: -100px; left: 30%; width: 300px; height: 300px;"></div>
@@ -12206,7 +12245,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb glow-blue" style="top: -100px; right: 10%; width: 300px; height: 300px;"></div>
@@ -12365,7 +12404,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb glow-cyan" style="top: -100px; left: 30%; width: 300px; height: 300px;"></div>
@@ -12579,7 +12618,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb" style="top: -100px; left: 30%; width: 300px; height: 300px; background: rgba(236,72,153,0.15);"></div>
@@ -12700,7 +12739,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
       const backIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>`;
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb" style="top: -100px; left: 30%; width: 300px; height: 300px; background: rgba(236,72,153,0.15);"></div>
@@ -12752,7 +12791,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
       
       if (!rootData) {
         return `
-          <div class="h-full flex items-center justify-center" style="background: var(--bg-primary);">
+          <div class="h-full flex items-center justify-center" style="background: var(--bg-aurora);">
             <div class="text-center" style="color: var(--text-tertiary);">
               <div class="text-4xl mb-2">😕</div>
               <div>${t('rootNotFound')}</div>
@@ -12778,7 +12817,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
       }).slice(0, 10);
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb ${glowClass}" style="top: -100px; left: 30%; width: 300px; height: 300px;"></div>
@@ -12867,7 +12906,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb glow-amber" style="top: -100px; left: 30%; width: 350px; height: 350px;"></div>
@@ -13038,7 +13077,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb glow-amber" style="top: -100px; left: 30%; width: 300px; height: 300px;"></div>
@@ -13237,7 +13276,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb" style="top: -100px; left: 30%; width: 400px; height: 400px; background: ${glowColor};"></div>
@@ -13422,7 +13461,7 @@ ${starText}
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <!-- 背景装饰 -->
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
@@ -13733,7 +13772,7 @@ ${starText}
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <!-- 顶部进度 -->
           <div class="p-4" style="background: var(--bg-secondary); border-bottom: 1px solid var(--border-subtle);">
             <div class="flex items-center justify-between mb-2">
@@ -13893,7 +13932,7 @@ ${starText}
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb" style="top: -100px; left: 50%; transform: translateX(-50%); width: 400px; height: 400px; background: ${accuracy >= 80 ? 'rgba(16,185,129,0.2)' : accuracy >= 60 ? 'rgba(59,130,246,0.2)' : 'rgba(245,158,11,0.2)'};"></div>
@@ -14212,7 +14251,7 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb ${glowColor}" style="top: -100px; right: 20%; width: 250px; height: 250px;"></div>
@@ -14295,7 +14334,7 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb" style="top: -100px; left: 30%; width: 300px; height: 300px; background: rgba(244,63,94,0.15);"></div>
@@ -14418,7 +14457,7 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb glow-amber" style="top: -100px; right: 20%; width: 300px; height: 300px;"></div>
@@ -14674,7 +14713,7 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb glow-purple" style="top: -100px; left: 30%; width: 300px; height: 300px;"></div>
@@ -14772,7 +14811,7 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
       const avatarColors = { 'profesor': 'amber', 'maria': 'rose', 'pedro': 'blue', 'sofia': 'pink', 'miguel': 'cyan', 'lucia': 'purple', 'ana': 'green', 'diego': 'blue' };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb glow-blue" style="top: -100px; right: 20%; width: 250px; height: 250px;"></div>
@@ -14817,7 +14856,7 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
       const avatarColor = avatarColors[tutor?.id] || 'blue';
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb glow-purple" style="top: -50px; left: 20%; width: 250px; height: 250px;"></div>
@@ -14888,7 +14927,7 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <!-- 顶栏 -->
           <div class="header-premium px-4 py-3">
             <div class="flex items-center justify-between max-w-lg mx-auto">
@@ -16543,7 +16582,7 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <!-- 顶栏 -->
           <div class="header-premium px-4 py-3 flex items-center gap-3">
             <button onclick="state.view='home';render()" class="w-10 h-10 rounded-xl flex items-center justify-center btn-press" style="background: var(--bg-tertiary); border: 1px solid var(--border-subtle); color: var(--text-secondary);">
@@ -17176,7 +17215,7 @@ ${t('importConfirm')}`;
       const avatarColors = { 'profesor': 'amber', 'maria': 'rose', 'pedro': 'blue', 'sofia': 'pink', 'miguel': 'cyan', 'lucia': 'purple', 'ana': 'green', 'diego': 'blue' };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb glow-blue" style="top: -80px; left: 20%; width: 250px; height: 250px;"></div>
@@ -17307,7 +17346,7 @@ ${t('importConfirm')}`;
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb glow-blue" style="top: -100px; right: 10%; width: 280px; height: 280px;"></div>
@@ -17520,7 +17559,7 @@ ${t('importConfirm')}`;
       });
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb" style="top: -100px; right: 10%; width: 280px; height: 280px; background: rgba(245,158,11,0.2);"></div>
@@ -17682,7 +17721,7 @@ ${t('importConfirm')}`;
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb" style="top: -100px; left: 10%; width: 280px; height: 280px; background: rgba(16,185,129,0.2);"></div>
@@ -17932,7 +17971,7 @@ ${t('importConfirm')}`;
         const wrongCards = fc.results.filter(r => !r.correct);
         
         return `
-          <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+          <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
             <div class="absolute inset-0 overflow-hidden pointer-events-none">
               <div class="absolute inset-0 bg-grid"></div>
               <div class="glow-orb" style="top: -100px; left: 50%; transform: translateX(-50%); width: 400px; height: 400px; background: ${percentage >= 80 ? 'rgba(16,185,129,0.2)' : 'rgba(59,130,246,0.2)'};"></div>
@@ -17996,7 +18035,7 @@ ${t('importConfirm')}`;
       const progress = ((fc.currentIndex) / fc.cards.length) * 100;
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb glow-green" style="top: -100px; left: 30%; width: 300px; height: 300px;"></div>
@@ -18150,7 +18189,7 @@ ${t('importConfirm')}`;
         const needPractice = mr.results.filter(r => !r.mastered);
         
         return `
-          <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+          <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
             <div class="absolute inset-0 overflow-hidden pointer-events-none">
               <div class="absolute inset-0 bg-grid"></div>
               <div class="glow-orb glow-amber" style="top: -100px; left: 50%; transform: translateX(-50%); width: 400px; height: 400px;"></div>
@@ -18217,7 +18256,7 @@ ${t('importConfirm')}`;
       const correctAnswer = correctMatch ? correctMatch[1].trim() : correctionText;
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb glow-amber" style="top: -100px; right: 20%; width: 300px; height: 300px;"></div>
@@ -18424,7 +18463,7 @@ ${t('importConfirm')}`;
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb glow-blue" style="top: -100px; right: 20%; width: 300px; height: 300px;"></div>
@@ -18635,7 +18674,7 @@ ${t('importConfirm')}`;
       };
       
       return `
-        <div class="h-full flex flex-col" style="background: var(--bg-primary);">
+        <div class="h-full flex flex-col" style="background: var(--bg-aurora);">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute inset-0 bg-grid"></div>
             <div class="glow-orb glow-amber" style="top: -100px; left: 30%; width: 350px; height: 350px;"></div>
