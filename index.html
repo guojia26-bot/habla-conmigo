@@ -1911,6 +1911,14 @@
         prefixLabel: '前',
         suffixLabel: '后',
         rootLabel: '根',
+        allPrefixesTitle: '全部前缀',
+        allSuffixesTitle: '全部后缀',
+        allRootsTitle: '全部词根',
+        heroTagline: '每天进步一点点，开口就是胜利',
+        errorAnalysis: '错误分析',
+        noteOptional: '笔记（可选）- 记录用法、搭配等',
+        editNote: '编辑笔记',
+        addNote: '添加笔记',
         viewAllPrefixes: '查看全部 {count} 个前缀 →',
         viewAllSuffixes: '查看全部 {count} 个后缀 →', 
         viewAllRootsBtn: '查看全部 {count} 个词根 →',
@@ -2662,6 +2670,11 @@
         allPrefixesTitle: 'All Prefixes',
         allSuffixesTitle: 'All Suffixes',
         allRootsTitle: 'All Roots',
+        heroTagline: 'Small steps every day — speak and win.',
+        errorAnalysis: 'Mistake Analysis',
+        noteOptional: 'Note (optional) - usage, collocations...',
+        editNote: 'Edit Note',
+        addNote: 'Add Note',
         learningTips: 'Learning Tips',
         tip1: 'Break down unfamiliar words into roots and affixes',
         tip2: 'Learn one root to recognize many related words',
@@ -12340,7 +12353,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
               <h3 class="font-semibold mb-3">📝 ${t('exampleSentence')}</h3>
               <div class="p-4 rounded-xl" style="background: var(--bg-tertiary);">
                 <p class="text-lg mb-2 italic">"${word.example}"</p>
-                <p style="color: var(--text-tertiary);">${word.exampleZh}</p>
+                <p style="color: var(--text-tertiary);">${word.exampleZh || ''}</p>
                 <button onclick="speak('${word.example.replace(/'/g, "\\'")}')" class="mt-3 text-sm flex items-center gap-1 btn-press" style="color: var(--accent-blue-light);">
                   <span class="w-4 h-4">${icons.volume}</span> ${t('playExample')}
                 </button>
@@ -12537,7 +12550,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
                 </div>
                 <div class="p-2 rounded-xl" style="background: rgba(244,63,94,0.1);">
                   <div class="text-lg font-bold" style="color: var(--accent-rose);">${today.totalWrong || 0}</div>
-                  <div class="text-xs" style="color: var(--text-tertiary);"${t('wrong')}</div>
+                  <div class="text-xs" style="color: var(--text-tertiary);">${t('wrong')}</div>
                 </div>
               </div>
             </div>
@@ -13319,7 +13332,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
                 </div>
                 <div>
                   <div class="text-3xl font-bold" style="color: var(--accent-rose);">${cd.queue.length - cd.correctCount}</div>
-                  <div class="text-sm" style="color: var(--text-tertiary);"${t('wrong')}</div>
+                  <div class="text-sm" style="color: var(--text-tertiary);">${t('wrong')}</div>
                 </div>
                 <div>
                   <div class="text-3xl font-bold" style="color: var(--accent-blue-light);">${cd.timeUsed}s</div>
@@ -13328,7 +13341,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
               </div>
               <div class="mt-4 text-center">
                 <div class="text-2xl font-bold" style="color: ${cd.accuracy >= 0.9 ? 'var(--accent-green)' : cd.accuracy >= 0.7 ? 'var(--accent-amber)' : 'var(--accent-rose)'};">${Math.round(cd.accuracy * 100)}%</div>
-                <div class="text-sm" style="color: var(--text-tertiary);"${t('accuracy')}</div>
+                <div class="text-sm" style="color: var(--text-tertiary);">${t('accuracy')}</div>
               </div>
             </div>
             
@@ -13965,7 +13978,7 @@ ${starText}
             <!-- 统计 -->
             <div class="card-premium p-6 mb-4 text-center fade-in-up">
               <div class="text-6xl font-bold mb-2" style="color: ${accuracy >= 80 ? 'var(--accent-green)' : accuracy >= 60 ? 'var(--accent-blue-light)' : 'var(--accent-amber)'};">${accuracy}%</div>
-              <div style="color: var(--text-tertiary);"${t('accuracy')}</div>
+              <div style="color: var(--text-tertiary);">${t('accuracy')}</div>
               <div class="grid grid-cols-2 gap-4 mt-4">
                 <div class="p-3 rounded-xl" style="background: rgba(16,185,129,0.1);">
                   <div class="text-2xl font-bold" style="color: var(--accent-green);">${correct}</div>
@@ -14096,11 +14109,11 @@ ${starText}
               <div class="grid grid-cols-3 gap-3 text-center">
                 <div>
                   <div class="text-3xl font-bold">${accuracy}%</div>
-                  <div class="text-xs opacity-80"${t('accuracy')}</div>
+                  <div class="text-xs opacity-80">${t('accuracy')}</div>
                 </div>
                 <div>
                   <div class="text-3xl font-bold">🔥${streak.currentStreak}</div>
-                  <div class="text-xs opacity-80"${t('streak')}</div>
+                  <div class="text-xs opacity-80">${t('streak')}</div>
                 </div>
                 <div>
                   <div class="text-3xl font-bold">${dailyStats.newLearned + dailyStats.reviewed}</div>
@@ -18006,7 +18019,7 @@ ${t('importConfirm')}`;
               
               <div class="card-premium p-6 mb-6 w-full max-w-xs">
                 <div class="text-5xl font-bold mb-2" style="color: ${percentage >= 80 ? 'var(--accent-green)' : 'var(--accent-blue-light)'};">${percentage}%</div>
-                <div style="color: var(--text-tertiary);"${t('accuracy')}</div>
+                <div style="color: var(--text-tertiary);">${t('accuracy')}</div>
                 <div class="flex justify-center gap-8 mt-4 text-sm">
                   <div class="text-center">
                     <div class="text-2xl font-bold" style="color: var(--accent-green);">${correct}</div>
@@ -18086,6 +18099,7 @@ ${t('importConfirm')}`;
                   <div class="text-sm mb-2" style="color: var(--text-tertiary);">🇪🇸 ${currentCard.word}</div>
                   <div class="text-2xl font-bold mb-4">${currentCard.meaning}</div>
                   ${currentCard.example ? `<div class="text-sm italic text-center px-4" style="color: var(--text-tertiary);">"${currentCard.example}"</div>` : ''}
+                  ${currentCard.exampleZh ? `<div class="text-xs text-center px-4 mt-2" style="color: var(--text-tertiary);">${currentCard.exampleZh}</div>` : ''}
                   <div class="absolute bottom-6 text-sm" style="color: var(--text-tertiary);">你认识这个单词吗？</div>
                 </div>
               </div>
