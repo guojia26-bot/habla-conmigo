@@ -12,11 +12,11 @@
   <title>Habla - AI西班牙语学习</title>
   
   <!-- PWA Manifest -->
-  <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiSGFibGEgLSBBSeilvuePreeJmeivreiuoOWtpiIsInNob3J0X25hbWUiOiJIYWJsYSIsImRlc2NyaXB0aW9uIjoiQUnpqbHliqjnmoTopb/nj63niZnor63lr7nor53lrabkuaDlubPlj7AiLCJzdGFydF91cmwiOiIuLyIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiYmFja2dyb3VuZF9jb2xvciI6IiMwOTA5MGIiLCJ0aGVtZV9jb2xvciI6IiMyNTYzRUIiLCJvcmllbnRhdGlvbiI6InBvcnRyYWl0IiwiaWNvbnMiOlt7InNyYyI6ImRhdGE6aW1hZ2Uvc3ZnK3htbCw8c3ZnIHhtbG5zPSdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2Zycgdmlld0JveD0nMCAwIDEwMCAxMDAnPjxyZWN0IGZpbGw9JyUyMzI1NjNFQicgd2lkdGg9JzEwMCcgaGVpZ2h0PScxMDAnIHJ4PScyMCcvPjx0ZXh0IHk9Jy43NWVtJyB4PSc1MCcgdGV4dC1hbmNob3I9J21pZGRsZScgZm9udC1zaXplPSc2MCcgZmlsbD0nd2hpdGUnIGZvbnQtd2VpZ2h0PSdib2xkJz5IPC90ZXh0Pjwvc3ZnPiIsInNpemVzIjoiMTkyeDE5MiIsInR5cGUiOiJpbWFnZS9zdmcreG1sIiwicHVycG9zZSI6ImFueSBtYXNrYWJsZSJ9XX0=">
+  <link rel="manifest" href="./manifest.webmanifest">
   
-  <!-- Icons - H Logo -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%232563EB' width='100' height='100' rx='20'/><text y='.75em' x='50' text-anchor='middle' font-size='60' fill='white' font-weight='bold'>H</text></svg>">
-  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%232563EB' width='100' height='100' rx='20'/><text y='.75em' x='50' text-anchor='middle' font-size='60' fill='white' font-weight='bold'>H</text></svg>">
+  <!-- Icons - H Logo (纯矢量几何 H，跨端居中一致) -->
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3986,7 +3986,7 @@ REGLAS:
       { id: 'a1_096', word: 'taxi', meaning: '出租车', image: '🚕', example: 'Llamo un taxi.', exampleZh: '我叫一辆出租车。', tags: ['名词'] },
       { id: 'a1_097', word: 'bicicleta', meaning: '自行车', image: '🚲', example: 'Voy en bicicleta.', exampleZh: '我骑自行车去。', tags: ['名词'] },
       { id: 'a1_098', word: 'barco', meaning: '船', image: '🚢', example: 'Viajamos en barco.', exampleZh: '我们坐船旅行。', tags: ['名词'] },
-      { id: 'a1_099', word: 'aeropuerto', meaning: '机场', image: '🛫', example: 'Voy al aeropuerto.', exampleZh: '我去机场。', tags: ['名词'] },
+      { id: 'a1_099', word: 'aeropuerto', meaning: '机场', image: '🛫', example: 'Mañana voy al aeropuerto para recoger a un amigo.', exampleZh: '明天我去机场接一个朋友。', tags: ['名词'] },
       { id: 'a1_100', word: 'estación', meaning: '车站', image: '🚉', example: 'La estación de tren.', exampleZh: '火车站。', tags: ['名词'] },
       { id: 'a1_101', word: 'parada', meaning: '站点', image: '🚏', example: 'La parada de autobús.', exampleZh: '公交车站。', tags: ['名词'] },
       { id: 'a1_102', word: 'billete', meaning: '票', image: '🎫', example: 'Necesito un billete.', exampleZh: '我需要一张票。', tags: ['名词'] },
@@ -4087,15 +4087,15 @@ REGLAS:
       { id: 'a1_200', word: 'último', meaning: '最后的', image: '🔚', example: 'Es el último día.', exampleZh: '这是最后一天。', tags: ['形容词'] },
       { id: 'a1_201', word: 'ser', meaning: '是(本质)', image: '🔵', example: 'Soy estudiante.', exampleZh: '我是学生。', tags: ['动词'] },
       { id: 'a1_202', word: 'estar', meaning: '是(状态)/在', image: '📍', example: 'Estoy cansado.', exampleZh: '我很累。', tags: ['动词'] },
-      { id: 'a1_203', word: 'tener', meaning: '有', image: '🤲', example: 'Tengo un coche.', exampleZh: '我有一辆车。', tags: ['动词'] },
+      { id: 'a1_203', word: 'tener', meaning: '有', image: '🤲', example: 'Tengo un coche pequeño para ir al trabajo.', exampleZh: '我有一辆小车用来上班。', tags: ['动词'] },
       { id: 'a1_204', word: 'hacer', meaning: '做', image: '🛠️', example: '¿Qué haces?', exampleZh: '你在做什么？', tags: ['动词'] },
-      { id: 'a1_205', word: 'ir', meaning: '去', image: '🚶', example: 'Voy al trabajo.', exampleZh: '我去上班。', tags: ['动词'] },
+      { id: 'a1_205', word: 'ir', meaning: '去', image: '🚶', example: 'Todos los días voy al trabajo en metro.', exampleZh: '我每天坐地铁去上班。', tags: ['动词'] },
       { id: 'a1_206', word: 'venir', meaning: '来', image: '🚶‍♂️', example: '¿Vienes a la fiesta?', exampleZh: '你来参加派对吗？', tags: ['动词'] },
       { id: 'a1_207', word: 'poder', meaning: '能/可以', image: '💪', example: '¿Puedo entrar?', exampleZh: '我可以进来吗？', tags: ['动词'] },
       { id: 'a1_208', word: 'querer', meaning: '想要', image: '💝', example: 'Quiero agua.', exampleZh: '我想要水。', tags: ['动词'] },
       { id: 'a1_209', word: 'saber', meaning: '知道', image: '🧠', example: 'No sé.', exampleZh: '我不知道。', tags: ['动词'] },
       { id: 'a1_210', word: 'decir', meaning: '说', image: '🗣️', example: '¿Qué dices?', exampleZh: '你说什么？', tags: ['动词'] },
-      { id: 'a1_211', word: 'hablar', meaning: '说话/讲', image: '💬', example: 'Hablo español.', exampleZh: '我说西班牙语。', tags: ['动词'] },
+      { id: 'a1_211', word: 'hablar', meaning: '说话/讲', image: '💬', example: 'Hablo un poco de español con mis amigos.', exampleZh: '我和朋友说一点西班牙语。', tags: ['动词'] },
       { id: 'a1_212', word: 'comer', meaning: '吃', image: '🍽️', example: 'Como a las dos.', exampleZh: '我两点吃饭。', tags: ['动词'] },
       { id: 'a1_213', word: 'beber', meaning: '喝', image: '🥤', example: 'Bebo mucha agua.', exampleZh: '我喝很多水。', tags: ['动词'] },
       { id: 'a1_214', word: 'vivir', meaning: '住/生活', image: '🏠', example: 'Vivo en Madrid.', exampleZh: '我住在马德里。', tags: ['动词'] },
@@ -4106,7 +4106,7 @@ REGLAS:
       { id: 'a1_219', word: 'escuchar', meaning: '听', image: '👂', example: 'Escucho música.', exampleZh: '我听音乐。', tags: ['动词'] },
       { id: 'a1_220', word: 'mirar', meaning: '看', image: '👀', example: 'Miro la televisión.', exampleZh: '我看电视。', tags: ['动词'] },
       { id: 'a1_221', word: 'ver', meaning: '看见', image: '👁️', example: 'Veo el mar.', exampleZh: '我看见大海。', tags: ['动词'] },
-      { id: 'a1_222', word: 'comprar', meaning: '买', image: '🛒', example: 'Compro comida.', exampleZh: '我买食物。', tags: ['动词'] },
+      { id: 'a1_222', word: 'comprar', meaning: '买', image: '🛒', example: 'Los domingos compro comida fresca en el mercado.', exampleZh: '星期天我在市场买新鲜食物。', tags: ['动词'] },
       { id: 'a1_223', word: 'vender', meaning: '卖', image: '💰', example: 'Vendo mi coche.', exampleZh: '我卖我的车。', tags: ['动词'] },
       { id: 'a1_224', word: 'pagar', meaning: '付款', image: '💳', example: '¿Puedo pagar con tarjeta?', exampleZh: '我可以刷卡吗？', tags: ['动词'] },
       { id: 'a1_225', word: 'llamar', meaning: '叫/打电话', image: '📱', example: 'Te llamo mañana.', exampleZh: '我明天给你打电话。', tags: ['动词'] },
@@ -4204,9 +4204,9 @@ REGLAS:
       { id: 'a1_318', word: 'actriz', meaning: '演员(女)', image: '🎭', example: 'Es una actriz española.', exampleZh: '她是一个西班牙女演员。', tags: ['名词'] },
       { id: 'a1_319', word: 'cantante', meaning: '歌手', image: '🎤', example: 'Es cantante.', exampleZh: '他是歌手。', tags: ['名词'] },
       { id: 'a1_320', word: 'escritor', meaning: '作家', image: '✍️', example: 'Es un escritor famoso.', exampleZh: '他是一个著名的作家。', tags: ['名词'] },
-      { id: 'a1_321', word: 'supermercado', meaning: '超市', image: '🛒', example: 'Voy al supermercado.', exampleZh: '我去超市。', tags: ['名词'] },
+      { id: 'a1_321', word: 'supermercado', meaning: '超市', image: '🛒', example: 'El sábado voy al supermercado a comprar fruta.', exampleZh: '周六我去超市买水果。', tags: ['名词'] },
       { id: 'a1_322', word: 'tienda', meaning: '商店', image: '🏪', example: 'La tienda está cerrada.', exampleZh: '商店关门了。', tags: ['名词'] },
-      { id: 'a1_323', word: 'banco', meaning: '银行', image: '🏦', example: 'Voy al banco.', exampleZh: '我去银行。', tags: ['名词'] },
+      { id: 'a1_323', word: 'banco', meaning: '银行', image: '🏦', example: 'Voy al banco para pagar una factura.', exampleZh: '我去银行付一张账单。', tags: ['名词'] },
       { id: 'a1_324', word: 'farmacia', meaning: '药店', image: '💊', example: 'Necesito ir a la farmacia.', exampleZh: '我需要去药店。', tags: ['名词'] },
       { id: 'a1_325', word: 'hospital', meaning: '医院', image: '🏥', example: 'El hospital está cerca.', exampleZh: '医院很近。', tags: ['名词'] },
       { id: 'a1_326', word: 'escuela', meaning: '学校', image: '🏫', example: 'Los niños van a la escuela.', exampleZh: '孩子们去上学。', tags: ['名词'] },
@@ -4222,7 +4222,7 @@ REGLAS:
       { id: 'a1_336', word: 'río', meaning: '河', image: '🏞️', example: 'El río es muy largo.', exampleZh: '河很长。', tags: ['名词'] },
       { id: 'a1_337', word: 'iglesia', meaning: '教堂', image: '⛪', example: 'La iglesia es muy antigua.', exampleZh: '教堂很古老。', tags: ['名词'] },
       { id: 'a1_338', word: 'oficina', meaning: '办公室', image: '🏢', example: 'Trabajo en una oficina.', exampleZh: '我在办公室工作。', tags: ['名词'] },
-      { id: 'a1_339', word: 'gimnasio', meaning: '健身房', image: '🏋️', example: 'Voy al gimnasio.', exampleZh: '我去健身房。', tags: ['名词'] },
+      { id: 'a1_339', word: 'gimnasio', meaning: '健身房', image: '🏋️', example: 'Voy al gimnasio tres veces por semana.', exampleZh: '我一周去三次健身房。', tags: ['名词'] },
       { id: 'a1_340', word: 'piscina', meaning: '游泳池', image: '🏊', example: 'Nado en la piscina.', exampleZh: '我在游泳池游泳。', tags: ['名词'] },
       { id: 'a1_341', word: 'dinero', meaning: '钱', image: '💰', example: 'No tengo dinero.', exampleZh: '我没有钱。', tags: ['名词'] },
       { id: 'a1_342', word: 'euro', meaning: '欧元', image: '💶', example: 'Cuesta diez euros.', exampleZh: '价格是十欧元。', tags: ['名词'] },
@@ -4354,9 +4354,9 @@ REGLAS:
       { id: 'a1_468', word: 'lado', meaning: '边/旁边', image: '↔️', example: 'Al lado de la casa.', exampleZh: '在房子旁边。', tags: ['名词'] },
       { id: 'a1_469', word: 'número', meaning: '数字', image: '🔢', example: '¿Cuál es tu número?', exampleZh: '你的号码是什么？', tags: ['名词'] },
       { id: 'a1_470', word: 'palabra', meaning: '单词', image: '📝', example: 'Aprendo palabras nuevas.', exampleZh: '我学新单词。', tags: ['名词'] },
-      { id: 'a1_471', word: 'pregunta', meaning: '问题', image: '❓', example: 'Tengo una pregunta.', exampleZh: '我有一个问题。', tags: ['名词'] },
+      { id: 'a1_471', word: 'pregunta', meaning: '问题', image: '❓', example: 'Profesor, tengo una pregunta.', exampleZh: '老师，我有一个问题。', tags: ['名词'] },
       { id: 'a1_472', word: 'respuesta', meaning: '回答', image: '💬', example: 'No sé la respuesta.', exampleZh: '我不知道答案。', tags: ['名词'] },
-      { id: 'a1_473', word: 'idea', meaning: '想法', image: '💡', example: 'Tengo una idea.', exampleZh: '我有一个想法。', tags: ['名词'] },
+      { id: 'a1_473', word: 'idea', meaning: '想法', image: '💡', example: '¡Tengo una idea! Vamos al cine esta noche.', exampleZh: '我有个主意！我们今晚去看电影吧。', tags: ['名词'] },
       { id: 'a1_474', word: 'razón', meaning: '原因/道理', image: '🎯', example: 'Tienes razón.', exampleZh: '你说得对。', tags: ['名词'] },
       { id: 'a1_475', word: 'verdad', meaning: '真相/真的', image: '✅', example: '¿Es verdad?', exampleZh: '是真的吗？', tags: ['名词'] },
       { id: 'a1_476', word: 'clase', meaning: '课/班', image: '📚', example: 'Tengo clase de español.', exampleZh: '我有西班牙语课。', tags: ['名词'] },
@@ -4399,9 +4399,9 @@ REGLAS:
       { id: 'a1_520', word: 'sonreír', meaning: '微笑', image: '😊', example: 'Ella sonríe mucho.', exampleZh: '她经常微笑。', tags: ['动词'] },
       { id: 'a1_521', word: 'miedo', meaning: '害怕/恐惧', image: '😱', example: 'Tengo miedo.', exampleZh: '我害怕。', tags: ['名词'] },
       { id: 'a1_522', word: 'alegría', meaning: '快乐', image: '🎉', example: '¡Qué alegría verte!', exampleZh: '见到你太高兴了！', tags: ['名词'] },
-      { id: 'a1_523', word: 'hambre', meaning: '饥饿', image: '🍽️', example: 'Tengo hambre.', exampleZh: '我饿了。', tags: ['名词'] },
-      { id: 'a1_524', word: 'sed', meaning: '渴', image: '💧', example: 'Tengo sed.', exampleZh: '我渴了。', tags: ['名词'] },
-      { id: 'a1_525', word: 'sueño', meaning: '困/梦', image: '💤', example: 'Tengo sueño.', exampleZh: '我困了。', tags: ['名词'] },
+      { id: 'a1_523', word: 'hambre', meaning: '饥饿', image: '🍽️', example: 'Después de clase tengo mucha hambre.', exampleZh: '下课后我很饿。', tags: ['名词'] },
+      { id: 'a1_524', word: 'sed', meaning: '渴', image: '💧', example: 'Hace calor y tengo mucha sed.', exampleZh: '天很热，我很渴。', tags: ['名词'] },
+      { id: 'a1_525', word: 'sueño', meaning: '困/梦', image: '💤', example: 'Dormí poco y ahora tengo sueño.', exampleZh: '我睡得少，现在很困。', tags: ['名词'] },
       { id: 'a1_527', word: 'colegio', meaning: '中小学', image: '🏫', example: 'Mi hijo va al colegio.', exampleZh: '我儿子上学。', tags: ['名词'] },
       { id: 'a1_532', word: 'alumno', meaning: '学生(男)', image: '👦', example: 'Soy alumno de español.', exampleZh: '我是西班牙语学生。', tags: ['名词'] },
       { id: 'a1_533', word: 'alumna', meaning: '学生(女)', image: '👧', example: 'Ella es alumna nueva.', exampleZh: '她是新学生。', tags: ['名词'] },
@@ -4440,10 +4440,10 @@ REGLAS:
       { id: 'a1_589', word: 'servicio', meaning: '服务', image: '🛎️', example: 'El servicio es bueno.', exampleZh: '服务很好。', tags: ['名词'] },
       { id: 'a1_594', word: 'medicina', meaning: '药', image: '💊', example: 'Tomo la medicina.', exampleZh: '我吃药。', tags: ['名词'] },
       { id: 'a1_596', word: 'dolor', meaning: '疼痛', image: '😣', example: 'Tengo dolor de cabeza.', exampleZh: '我头疼。', tags: ['名词'] },
-      { id: 'a1_597', word: 'fiebre', meaning: '发烧', image: '🤒', example: 'Tengo fiebre.', exampleZh: '我发烧了。', tags: ['名词'] },
-      { id: 'a1_598', word: 'tos', meaning: '咳嗽', image: '🤧', example: 'Tengo tos.', exampleZh: '我咳嗽。', tags: ['名词'] },
+      { id: 'a1_597', word: 'fiebre', meaning: '发烧', image: '🤒', example: 'Me siento mal, tengo fiebre.', exampleZh: '我不舒服，发烧了。', tags: ['名词'] },
+      { id: 'a1_598', word: 'tos', meaning: '咳嗽', image: '🤧', example: 'Estoy resfriado y tengo tos.', exampleZh: '我感冒了，还咳嗽。', tags: ['名词'] },
       { id: 'a1_599', word: 'resfriado', meaning: '感冒', image: '🤧', example: 'Estoy resfriado.', exampleZh: '我感冒了。', tags: ['名词'] },
-      { id: 'a1_600', word: 'dentista', meaning: '牙医', image: '🦷', example: 'Voy al dentista.', exampleZh: '我去看牙医。', tags: ['名词'] },
+      { id: 'a1_600', word: 'dentista', meaning: '牙医', image: '🦷', example: 'Tengo que ir al dentista esta semana.', exampleZh: '这周我得去看牙医。', tags: ['名词'] },
       { id: 'a1_601', word: 'cita', meaning: '预约', image: '📅', example: 'Tengo una cita con el médico.', exampleZh: '我和医生有预约。', tags: ['名词'] },
       { id: 'a1_602', word: 'sano', meaning: '健康的', image: '💪', example: 'Estoy sano.', exampleZh: '我很健康。', tags: ['形容词'] },
       { id: 'a1_603', word: 'doler', meaning: '疼', image: '😖', example: 'Me duele la cabeza.', exampleZh: '我头疼。', tags: ['动词'] },
@@ -4873,7 +4873,7 @@ REGLAS:
       { id: 'a2_355', word: 'oscuro', meaning: '黑暗的', image: '🌑', example: 'La habitación está oscura.', exampleZh: '房间很暗。', tags: ['形容词'] },
       { id: 'a2_356', word: 'seco', meaning: '干的', image: '🏜️', example: 'El clima es seco.', exampleZh: '气候干燥。', tags: ['形容词'] },
       { id: 'a2_357', word: 'húmedo', meaning: '潮湿的', image: '💧', example: 'El aire está húmedo.', exampleZh: '空气潮湿。', tags: ['形容词'] },
-      { id: 'a2_358', word: 'ruidoso', meaning: '吵闹的', image: '🔊', example: 'El bar es ruidoso.', exampleZh: '酒吧很吵。', tags: ['名词'] },
+      { id: 'a2_358', word: 'ruidoso', meaning: '吵闹的', image: '🔊', example: 'El bar es muy ruidoso.', exampleZh: '这家酒吧很吵。', tags: ['形容词'] },
       { id: 'a2_359', word: 'silencioso', meaning: '安静的', image: '🤫', example: 'Es un lugar silencioso.', exampleZh: '这是个安静的地方。', tags: ['形容词'] },
       { id: 'a2_361', word: 'ordenado', meaning: '整齐的', image: '📦', example: 'Todo está ordenado.', exampleZh: '一切都井井有条。', tags: ['形容词'] },
       { id: 'a2_362', word: 'complicado', meaning: '复杂的', image: '🤯', example: 'Es complicado.', exampleZh: '很复杂。', tags: ['形容词'] },
@@ -5656,7 +5656,7 @@ REGLAS:
       { id: 'cliente', word: 'cliente', meaning: '客户', image: '👤', example: 'El cliente tiene razón.', exampleZh: '客户是对的。', tags: ['商务'] },
       { id: 'competencia', word: 'competencia', meaning: '竞争/能力', image: '🏃', example: 'La competencia es fuerte.', exampleZh: '竞争很激烈。', tags: ['商务'] },
       { id: 'estrategia', word: 'estrategia', meaning: '策略', image: '♟️', example: 'Necesitamos una estrategia.', exampleZh: '我们需要一个策略。', tags: ['商务'] },
-      { id: 'inversin', word: 'inversión', meaning: '投资', image: '📈', example: 'Es una buena inversión.', exampleZh: '这是一个好投资。', tags: ['商务'] },
+      { id: 'inversion', word: 'inversión', meaning: '投资', image: '📈', example: 'Es una buena inversión.', exampleZh: '这是一笔不错的投资。', tags: ['商务'] },
       { id: 'beneficio', word: 'beneficio', meaning: '利润/好处', image: '💵', example: 'Los beneficios son altos.', exampleZh: '利润很高。', tags: ['商务'] },
       { id: 'b1_contrato', word: 'contrato', meaning: '合同', image: '📝', example: 'Firmé el contrato.', exampleZh: '我签了合同。', tags: ['商务'] },
       { id: 'entrevista', word: 'entrevista', meaning: '面试/采访', image: '🎤', example: 'Tengo una entrevista de trabajo.', exampleZh: '我有一个工作面试。', tags: ['商务'] },
@@ -6349,7 +6349,7 @@ REGLAS:
       { id: 'a1y_005', word: 'semana', meaning: '周', image: '📅', example: 'La próxima semana.', exampleZh: '下周。', tags: ['时间'] },
       { id: 'a1y_006', word: 'mes', meaning: '月', image: '📅', example: 'El mes pasado.', exampleZh: '上个月。', tags: ['时间'] },
       { id: 'a1y_007', word: 'año', meaning: '年', image: '📅', example: 'Feliz año nuevo.', exampleZh: '新年快乐。', tags: ['时间'] },
-      { id: 'a1y_008', word: 'mañana', meaning: '早晨/明天', image: '🌅', example: 'Buenas mañanas.', exampleZh: '早上好。', tags: ['时间'] },
+      { id: 'a1y_008', word: 'mañana', meaning: '早晨/明天', image: '🌅', example: 'Por la mañana voy a la escuela.', exampleZh: '早上我去学校。', tags: ['时间'] },
       { id: 'a1y_009', word: 'tarde', meaning: '下午', image: '🌇', example: 'Buenas tardes.', exampleZh: '下午好。', tags: ['时间'] },
       { id: 'a1y_010', word: 'noche', meaning: '晚上', image: '🌙', example: 'Buenas noches.', exampleZh: '晚上好。', tags: ['时间'] },
       { id: 'a1y_011', word: 'mediodía', meaning: '中午', image: '☀️', example: 'Es mediodía.', exampleZh: '现在是中午。', tags: ['时间'] },
@@ -7396,7 +7396,7 @@ REGLAS:
       { id: 'a2y_015', word: 'batería', meaning: '电池', image: '🔋', example: 'La batería está baja.', exampleZh: '电量低。', tags: ['科技'] },
       { id: 'a2y_016', word: 'cargador', meaning: '充电器', image: '🔌', example: '¿Tienes cargador?', exampleZh: '你有充电器吗？', tags: ['科技'] },
       { id: 'a2y_017', word: 'cable', meaning: '数据线', image: '🔌', example: 'Necesito un cable USB.', exampleZh: '我需要USB线。', tags: ['科技'] },
-      { id: 'a2y_018', word: 'auricular', meaning: '耳机', image: '🎧', example: 'Uso auriculares.', exampleZh: '我用耳机。', tags: ['科技'] },
+      { id: 'a2y_018', word: 'auriculares', meaning: '耳机', image: '🎧', example: 'Uso auriculares para escuchar música.', exampleZh: '我用耳机听音乐。', tags: ['科技'] },
       { id: 'a2y_019', word: 'altavoz', meaning: '音箱', image: '🔊', example: 'El altavoz suena bien.', exampleZh: '音箱声音好。', tags: ['科技'] },
       { id: 'a2y_020', word: 'televisor', meaning: '电视机', image: '📺', example: 'El televisor es grande.', exampleZh: '电视机很大。', tags: ['科技'] },
       { id: 'a2y_021', word: 'mando', meaning: '遥控器', image: '🎮', example: '¿Dónde está el mando?', exampleZh: '遥控器在哪里？', tags: ['科技'] },
@@ -7528,7 +7528,7 @@ REGLAS:
       { id: 'a2y_145', word: 'recomendar', meaning: '推荐', image: '👍', example: '¿Qué me recomienda?', exampleZh: '您推荐什么？', tags: ['餐饮'] },
       { id: 'a2y_146', word: 'especialidad', meaning: '特色菜', image: '⭐', example: '¿Cuál es la especialidad?', exampleZh: '特色菜是什么？', tags: ['餐饮'] },
       { id: 'a2y_147', word: 'ingrediente', meaning: '食材', image: '🥬', example: '¿Qué ingredientes lleva?', exampleZh: '用什么食材？', tags: ['餐饮'] },
-      { id: 'a2y_148', word: 'alergia', meaning: '过敏', image: '⚠️', example: 'Tengo alergia a los frutos secos.', exampleZh: '我对坚果过敏。', tags: ['餐饮'] },
+      { id: 'a2y_148', word: 'alergia', meaning: '过敏', image: '🤧', example: 'Tengo alergia a los frutos secos.', exampleZh: '我对坚果过敏。', tags: ['餐饮'] },
       { id: 'a2y_149', word: 'vegetariano', meaning: '素食', image: '🥗', example: 'Soy vegetariano.', exampleZh: '我是素食者。', tags: ['餐饮'] },
       { id: 'a2y_150', word: 'vegano', meaning: '纯素', image: '🌱', example: '¿Tienen opciones veganas?', exampleZh: '有纯素选择吗？', tags: ['餐饮'] },
       { id: 'a2y_151', word: 'carne', meaning: '肉', image: '🥩', example: 'Quiero carne a la parrilla.', exampleZh: '我要烤肉。', tags: ['餐饮'] },
@@ -8933,14 +8933,29 @@ REGLAS:
     ];
 
 
-    function getWordBook(bookId) {
-      switch(bookId) {
-        case 'A1': return [...A1_WORDS, ...A1_EXT, ...A1_EXT_2];
-        case 'A2': return [...A1_WORDS, ...A1_EXT, ...A1_EXT_2, ...A2_WORDS, ...A2_EXT, ...A2_EXT_2, ...A2_EXT_3];
-        case 'B1': return [...A1_WORDS, ...A1_EXT, ...A1_EXT_2, ...A2_WORDS, ...A2_EXT, ...A2_EXT_2, ...A2_EXT_3, ...B1_WORDS, ...B1_EXT, ...B1_EXT_2, ...B1_EXT_3, ...B1_EXT_4];
-        case 'citizenship': return [...CITIZENSHIP_WORDS, ...CITIZENSHIP_EXT, ...CITIZENSHIP_EXT_2];
-        default: return [...A1_WORDS, ...A1_EXT, ...A1_EXT_2];
+    // 词库去重：同一单词只保留首次出现，避免闯关/闪卡重复出题
+    function dedupeWords(list) {
+      const seen = new Set();
+      const out = [];
+      for (const w of list) {
+        const key = w && w.word ? String(w.word).trim().toLowerCase() : (w && w.id) || '';
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        out.push(w);
       }
+      return out;
+    }
+
+    function getWordBook(bookId) {
+      let list;
+      switch(bookId) {
+        case 'A1': list = [...A1_WORDS, ...A1_EXT, ...A1_EXT_2]; break;
+        case 'A2': list = [...A1_WORDS, ...A1_EXT, ...A1_EXT_2, ...A2_WORDS, ...A2_EXT, ...A2_EXT_2, ...A2_EXT_3]; break;
+        case 'B1': list = [...A1_WORDS, ...A1_EXT, ...A1_EXT_2, ...A2_WORDS, ...A2_EXT, ...A2_EXT_2, ...A2_EXT_3, ...B1_WORDS, ...B1_EXT, ...B1_EXT_2, ...B1_EXT_3, ...B1_EXT_4]; break;
+        case 'citizenship': list = [...CITIZENSHIP_WORDS, ...CITIZENSHIP_EXT, ...CITIZENSHIP_EXT_2]; break;
+        default: list = [...A1_WORDS, ...A1_EXT, ...A1_EXT_2]; break;
+      }
+      return dedupeWords(list);
     }
 
     // ==================== 应用状态 ====================
@@ -13014,6 +13029,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
       } else {
         wordPool = [...A1_WORDS, ...A2_WORDS, ...B1_WORDS, ...CITIZENSHIP_WORDS];
       }
+      wordPool = dedupeWords(wordPool);
       
       // 随机选择单词
       const queue = wordPool

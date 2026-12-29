@@ -1,6 +1,6 @@
 // Habla Service Worker —— 真正的离线可用缓存
-const CACHE_NAME = 'habla-v5';
-const CORE_ASSETS = ['./', './index.html'];
+const CACHE_NAME = 'habla-v6';
+const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 // 需要一起离线缓存的外部依赖（样式/字体）
 const CDN_HOSTS = ['cdn.tailwindcss.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
