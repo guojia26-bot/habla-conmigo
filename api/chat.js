@@ -18,6 +18,7 @@ export default async function handler(req, res) {
   }
 
   const { messages, system } = req.body || {};
+  const maxTokens = Math.min(Math.max(parseInt(req.body?.max_tokens, 10) || 800, 100), 8000);
 
   if (!messages || !Array.isArray(messages)) {
     return res.status(400).json({
@@ -53,7 +54,7 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           model,
           messages: fullMessages,
-          max_tokens: 800,
+          max_tokens: maxTokens,
           temperature: 0.7
         }),
         signal: controller.signal
