@@ -1,10 +1,14 @@
 // 高清发音后端：调用微软 Edge 神经语音（免费、无需 API Key）合成西语 mp3
 // 前端设置页可切换「语音引擎」，默认仍走浏览器本地语音；选择高清时调用本接口
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
+import { rateLimit } from './_ratelimit.js';
 
 const MAX_LEN = 300;                       // 单次合成长度护栏（字符）
 const DEFAULT_VOICE = 'es-ES-ElviraNeural'; // 默认女声（西班牙）
 const SYNTH_TIMEOUT_MS = 20000;
+
+// 允许更长的执行时间（单次合成上限 20s）
+export const maxDuration = 30;
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -16,6 +20,13 @@ export default async function handler(req, res) {
   }
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  // 限流兜底：单 IP 每分钟 60 次（含预取；命中前端缓存时不消耗额度）
+  const rl = rateLimit(req, { limit: 60, windowMs: 60000 });
+  if (!rl.ok) {
+    res.setHeader('Retry-After', String(rl.retryAfter));
+    return res.status(429).json({ error: '请求过于频繁，请稍后再试' });
   }
 
   const { text, voice, rate } = req.body || {};

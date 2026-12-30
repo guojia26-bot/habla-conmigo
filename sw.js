@@ -1,5 +1,5 @@
 // Habla Service Worker —— 真正的离线可用缓存
-const CACHE_NAME = 'habla-v10';
+const CACHE_NAME = 'habla-v11';
 // 高清语音音频缓存（由前端 speakHD/prefetchHD 写入），升级 SW 时保留
 const TTS_CACHE = 'habla-tts-v1';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
@@ -56,6 +56,18 @@ self.addEventListener('activate', (event) => {
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== TTS_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
+});
+
+// 点击通知：聚焦或打开已安装的 App
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of all) {
+      if ('focus' in client) return client.focus();
+    }
+    if (self.clients.openWindow) return self.clients.openWindow('./');
+  })());
 });
 
 self.addEventListener('fetch', (event) => {

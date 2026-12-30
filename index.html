@@ -643,6 +643,9 @@
     .fade-in-up { animation: fadeInUp 0.5s var(--ease-out); }
     .slide-up { animation: slideUp 0.4s var(--ease-out); }
     .scale-in { animation: scaleIn 0.3s var(--ease-out); }
+    /* 流式回复光标 */
+    .stream-cursor { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: text-bottom; background: var(--accent-blue-light, #60a5fa); animation: streamBlink 1s steps(2) infinite; }
+    @keyframes streamBlink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
     .animate-bounce { animation: bounce 0.6s infinite; }
     .animate-float { animation: float 10s ease-in-out infinite; }
     .animate-breathe { animation: breathe 8s ease-in-out infinite; }
@@ -1541,6 +1544,20 @@
         ttsEngineBrowser: '本地语音',
         ttsEngineHD: '高清语音',
         ttsEngineDesc: '高清语音为在线神经音色，音质更佳、音量更大，需联网',
+        shadowBtn: '跟读',
+        shadowTitle: '跟读评分',
+        shadowTarget: '跟读目标句',
+        shadowHint: '点击麦克风，跟着朗读上面的句子',
+        shadowListening: '正在聆听…请朗读',
+        shadowStart: '开始跟读',
+        shadowRetry: '再试一次',
+        shadowHeard: '识别到',
+        shadowNoResult: '未识别到语音，请重试',
+        shadowExcellent: '太棒了！',
+        shadowGood: '不错！',
+        shadowFair: '继续加油',
+        shadowPoor: '再试一次吧',
+        stop: '停止',
         appearance: '外观设置',
         lightMode: '浅色模式',
         lightModeDesc: '切换浅色/深色主题',
@@ -2297,6 +2314,20 @@
         ttsEngineBrowser: 'Local',
         ttsEngineHD: 'HD Neural',
         ttsEngineDesc: 'HD uses online neural voices — better quality and louder, needs internet',
+        shadowBtn: 'Shadow',
+        shadowTitle: 'Shadow Scoring',
+        shadowTarget: 'Target sentence',
+        shadowHint: 'Tap the mic and read the sentence aloud',
+        shadowListening: 'Listening… please read aloud',
+        shadowStart: 'Start',
+        shadowRetry: 'Try again',
+        shadowHeard: 'Heard',
+        shadowNoResult: 'No speech detected, try again',
+        shadowExcellent: 'Excellent!',
+        shadowGood: 'Good!',
+        shadowFair: 'Keep going',
+        shadowPoor: 'Try again',
+        stop: 'Stop',
         appearance: 'Appearance',
         lightMode: 'Light Mode',
         lightModeDesc: 'Switch light/dark theme',
@@ -7281,6 +7312,8 @@ REGLAS:
       grammarTransCache: {}, // msgId_grammar -> translation
       // 快速收藏词汇
       vocabModal: { show: false, word: '', meaning: '', example: '', isLoading: false },
+      // 跟读发音评分
+      shadowModal: { show: false, msgId: null, targetText: '', listening: false, transcript: '', score: null, words: [] },
       // 消息工具栏展开状态（移动端点击显示）
       expandedMsgId: null,
       // 闪卡复习
@@ -7523,8 +7556,13 @@ REGLAS:
           if (e.results[i].isFinal) final += e.results[i][0].transcript;
         }
         if (final) {
-          state.inputText += final;
-          render();
+          if (state.shadowModal && state.shadowModal.listening) {
+            // 跟读模式：不写入输入框，直接评分
+            evaluateShadow(final);
+          } else {
+            state.inputText += final;
+            render();
+          }
         }
       };
       
@@ -7540,12 +7578,17 @@ REGLAS:
           alert(t('voiceError'));
         }
         state.isListening = false;
+        if (state.shadowModal) state.shadowModal.listening = false;
         render();
       };
       
       r.onend = () => {
         if (state.isListening) {
           try { r.start(); } catch(e) {}
+        } else if (state.shadowModal && state.shadowModal.listening) {
+          // 跟读识别结束但未拿到结果：复位状态
+          state.shadowModal.listening = false;
+          render();
         }
       };
       
@@ -7568,46 +7611,107 @@ REGLAS:
       render();
     }
 
-    // ==================== API 调用 ====================
-    async function callAPI(userMessage, forTranslation = false) {
-      const user = state.user;
-      
-      let systemPrompt;
-      if (forTranslation) {
-        // 根据用户设置选择翻译语言
-        const transLang = user?.transLang || 'zh';
-        if (transLang === 'en') {
-          systemPrompt = `You are a translator. Translate the following Spanish text into concise English. Only output the translation, no explanations.`;
-        } else if (transLang === 'both') {
-          systemPrompt = `你是一个翻译助手。请将以下西班牙语同时翻译成中文和英语。格式如下：
-🇨🇳 中文翻译内容
-🇬🇧 English translation
-只输出翻译结果，不要任何解释。`;
-        } else {
-          systemPrompt = `你是一个翻译助手。请将以下西班牙语翻译成简洁的中文，只输出翻译结果，不要任何解释。`;
+    // ==================== 🎯 跟读发音评分 ====================
+    // 归一化单词：忽略大小写、重音符号与标点，做宽容比对
+    function shadowNormalize(word) {
+      return (word || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zñ]/g, '');
+    }
+    function shadowSplit(text) {
+      return (text || '').split(/[\s,.;:!?¿¡"“”()«»…\-]+/).filter(Boolean);
+    }
+    // 逐词对齐评分：贪心左到右匹配，返回得分与每词是否命中
+    function computeShadowScore(targetText, saidText) {
+      const target = shadowSplit(targetText);
+      const said = shadowSplit(saidText).map(shadowNormalize).filter(Boolean);
+      let si = 0, matched = 0;
+      const words = target.map(tw => {
+        const n = shadowNormalize(tw);
+        let ok = false;
+        for (let j = si; j < said.length; j++) {
+          if (said[j] === n) { ok = true; si = j + 1; break; }
         }
-      } else {
-        // 构建关系上下文（仅陪伴型角色）
-        let relationContext = '';
-        if (state.tutor?.type === ROLE_TYPES.COMPANION) {
-          const rel = getRelationship(state.tutor.id);
-          if (rel) {
-            const intimacyLevel = rel.intimacy || 1;
-            const isRomantic = state.tutor.relation === 'boyfriend' || state.tutor.relation === 'girlfriend';
-            const intimacyName = getIntimacyName(intimacyLevel, isRomantic);
-            const intimacyHearts = getIntimacyHearts(intimacyLevel);
-            const nickname = getCharacterNickname(state.tutor.id, state.tutor.relation, intimacyLevel);
-            const recentMemories = (rel.memories || []).slice(0, 5).map(m => m.content).join('；');
-            
-            // 计算当前情感状态
-            const currentMood = calculateMood(state.tutor.id, userMessage);
-            const moodPrompt = getMoodPrompt(currentMood);
-            const moodDisplay = getMoodDisplay(currentMood);
-            
-            // 保存当前情绪到state供UI显示
-            state.currentMood = currentMood;
-            
-            relationContext = `
+        if (ok) matched++;
+        return { w: tw, ok };
+      });
+      const score = target.length ? Math.round(matched / target.length * 100) : 0;
+      return { score, words };
+    }
+    function shadowGrade(score) {
+      if (score >= 90) return { key: 'shadowExcellent', color: 'var(--accent-green, #34d399)' };
+      if (score >= 70) return { key: 'shadowGood', color: 'var(--accent-blue-light, #60a5fa)' };
+      if (score >= 40) return { key: 'shadowFair', color: 'var(--accent-amber, #f59e0b)' };
+      return { key: 'shadowPoor', color: 'var(--accent-rose, #fb7185)' };
+    }
+    function openShadowModal(msgId) {
+      const msg = state.messages.find(m => m.id === msgId);
+      if (!msg) return;
+      state.shadowModal = { show: true, msgId, targetText: msg.text, listening: false, transcript: '', score: null, words: [] };
+      render();
+    }
+    function closeShadowModal() {
+      if (recognition && state.shadowModal.listening) { try { recognition.stop(); } catch(e) {} }
+      state.shadowModal = { show: false, msgId: null, targetText: '', listening: false, transcript: '', score: null, words: [] };
+      render();
+    }
+    function startShadowListen() {
+      if (!recognition) recognition = initSpeechRecognition();
+      if (!recognition) { alert(t('browserNotSupported')); return; }
+      state.isListening = false;
+      state.shadowModal.listening = true;
+      state.shadowModal.transcript = '';
+      state.shadowModal.score = null;
+      state.shadowModal.words = [];
+      try { recognition.start(); } catch(e) { try { recognition.stop(); setTimeout(() => { try { recognition.start(); } catch(_) {} }, 200); } catch(_) {} }
+      render();
+    }
+    function stopShadowListen() {
+      if (recognition) try { recognition.stop(); } catch(e) {}
+      state.shadowModal.listening = false;
+      render();
+    }
+    function evaluateShadow(transcript) {
+      const target = state.shadowModal.targetText;
+      const { score, words } = computeShadowScore(target, transcript);
+      state.shadowModal.transcript = (transcript || '').trim();
+      state.shadowModal.score = score;
+      state.shadowModal.words = words;
+      state.shadowModal.listening = false;
+      if (recognition) try { recognition.stop(); } catch(e) {}
+      render();
+    }
+    function speakShadowTarget() {
+      speak(state.shadowModal.targetText);
+    }
+
+    // ==================== API 调用 ====================
+    // 构建对话用 system prompt（含陪伴关系、语法课、学生信息等上下文）
+    function buildChatSystemPrompt(userMessage) {
+      const user = state.user;
+
+      // 构建关系上下文（仅陪伴型角色）
+      let relationContext = '';
+      if (state.tutor?.type === ROLE_TYPES.COMPANION) {
+        const rel = getRelationship(state.tutor.id);
+        if (rel) {
+          const intimacyLevel = rel.intimacy || 1;
+          const isRomantic = state.tutor.relation === 'boyfriend' || state.tutor.relation === 'girlfriend';
+          const intimacyName = getIntimacyName(intimacyLevel, isRomantic);
+          const intimacyHearts = getIntimacyHearts(intimacyLevel);
+          const nickname = getCharacterNickname(state.tutor.id, state.tutor.relation, intimacyLevel);
+          const recentMemories = (rel.memories || []).slice(0, 5).map(m => m.content).join('；');
+
+          // 计算当前情感状态
+          const currentMood = calculateMood(state.tutor.id, userMessage);
+          const moodPrompt = getMoodPrompt(currentMood);
+
+          // 保存当前情绪到state供UI显示
+          state.currentMood = currentMood;
+
+          relationContext = `
 【你们的关系】
 - 关系类型：${state.tutor.relationName}
 - 亲密程度：${intimacyName}（等级${intimacyLevel}/5）${intimacyHearts}
@@ -7626,23 +7730,23 @@ ${recentMemories ? `\n【你记得的事情】\n${recentMemories}` : ''}
 - 记住之前聊过的事情，可以提起共同回忆
 - 展现真实的情感连接，不只是语言练习
 ${isRomantic ? '- 作为恋人，可以表达爱意、关心、偶尔撒娇' : '- 作为好朋友，亲切自然地聊天'}`;
-          }
         }
-        
-        // 语法课特殊处理
-        let grammarContext = '';
-        if (state.scenario?.isGrammarLesson && state.scenario?.grammarTopic) {
-          const topic = state.scenario.grammarTopic;
-          grammarContext = `
+      }
+
+      // 语法课特殊处理
+      let grammarContext = '';
+      if (state.scenario?.isGrammarLesson && state.scenario?.grammarTopic) {
+        const topic = state.scenario.grammarTopic;
+        grammarContext = `
 【当前是语法课：${topic.name}】
 - 继续教授这个语法点
 - 解释可以用中文，例句用西班牙语
 - 回答学生的问题
 - 如果学生回答正确，给予鼓励
 - 如果学生回答错误，耐心纠正`;
-        }
-        
-        systemPrompt = `${state.tutor.prompt}
+      }
+
+      return `${state.tutor.prompt}
 ${relationContext}
 ${grammarContext}
 
@@ -7657,6 +7761,80 @@ ${grammarContext}
 3. 保持角色性格一致
 4. ${user.strictMode ? '严格纠错模式：任何语法、拼写、用词错误都必须用【纠正】格式指出' : '只在出现明显语法或用词错误时才用【纠正】格式指出，轻微小错可忽略以保持对话自然流畅'}
 5. ${user.level === 'A1' || user.level === 'A2' ? '多给重要词汇加上(中文翻译)' : '只给生僻词加翻译'}`;
+    }
+
+    // 流式对话：边收边通过 onDelta 回调渲染，明显降低等待感
+    async function callAPIStream(userMessage, onDelta) {
+      if (!navigator.onLine) return t('offline');
+
+      const systemPrompt = buildChatSystemPrompt(userMessage);
+      // 排除正在流式输出的空占位消息，避免把半成品发给后端
+      const messages = state.messages
+        .filter(m => m.type === 'user' || (m.type === 'ai' && !m.streaming && m.text))
+        .map(m => ({ role: m.type === 'user' ? 'user' : 'assistant', content: m.text }));
+
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ system: systemPrompt, messages, stream: true })
+      });
+
+      if (!res.ok || !res.body) return t('apiError');
+
+      const ctype = res.headers.get('content-type') || '';
+      if (ctype.indexOf('text/event-stream') === -1) {
+        // 后端未走流式（多为错误或降级），把文本一次性交给回调
+        const data = await res.json().catch(() => ({}));
+        const txt = data.content?.[0]?.text || data.error || t('retryMessage');
+        onDelta(txt);
+        return txt;
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let full = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+        for (const line of lines) {
+          const s = line.trim();
+          if (!s.startsWith('data:')) continue;
+          const payload = s.slice(5).trim();
+          if (!payload || payload === '[DONE]') continue;
+          try {
+            const json = JSON.parse(payload);
+            const delta = json.choices?.[0]?.delta?.content;
+            if (delta) { full += delta; onDelta(delta); }
+          } catch (e) {}
+        }
+      }
+      return full;
+    }
+
+    async function callAPI(userMessage, forTranslation = false) {
+      const user = state.user;
+      
+      let systemPrompt;
+      if (forTranslation) {
+        // 根据用户设置选择翻译语言
+        const transLang = user?.transLang || 'zh';
+        if (transLang === 'en') {
+          systemPrompt = `You are a translator. Translate the following Spanish text into concise English. Only output the translation, no explanations.`;
+        } else if (transLang === 'both') {
+          systemPrompt = `你是一个翻译助手。请将以下西班牙语同时翻译成中文和英语。格式如下：
+🇨🇳 中文翻译内容
+🇬🇧 English translation
+只输出翻译结果，不要任何解释。`;
+        } else {
+          systemPrompt = `你是一个翻译助手。请将以下西班牙语翻译成简洁的中文，只输出翻译结果，不要任何解释。`;
+        }
+      } else {
+        systemPrompt = buildChatSystemPrompt(userMessage);
       }
 
       const messages = forTranslation 
@@ -7706,12 +7884,42 @@ ${grammarContext}
       state.suggestions = [];
       const userMsg = { id: Date.now(), type: 'user', text, time: new Date().toISOString() };
       state.messages.push(userMsg);
+
+      // 流式占位：先渲染空的 AI 气泡，随后随 SSE 增量填充
+      const aiMsg = {
+        id: Date.now() + 1,
+        type: 'ai',
+        text: '',
+        correction: null,
+        grammar: null,
+        streaming: true,
+        time: new Date().toISOString()
+      };
+      state.messages.push(aiMsg);
+
       state.isLoading = true;
       render();
       scrollToBottom();
-      
-      const response = await callAPI(text);
-      
+
+      // 逐字渲染：只更新该气泡 DOM，避免整页 re-render 抖动
+      let response;
+      try {
+        response = await callAPIStream(text, (delta) => {
+          aiMsg.text += delta;
+          const el = document.getElementById('msg-' + aiMsg.id);
+          if (el) el.innerHTML = escapeHtml(aiMsg.text) + '<span class="stream-cursor"></span>';
+          // 滚动节流：同一帧内多次 delta 只安排一次滚动
+          if (!aiMsg._scrollPending) {
+            aiMsg._scrollPending = true;
+            setTimeout(() => { aiMsg._scrollPending = false; scrollToBottom(); }, 100);
+          }
+        });
+      } catch (e) {
+        console.error('Stream Error:', e);
+        response = t('networkError');
+      }
+      if (!response) response = t('retryMessage');
+
       // 解析纠正内容
       const correctionMatch = response.match(/【纠正】(.+?)(?=\n|$)/s);
       const grammarMatch = response.match(/【语法】(.+?)(?=\n|$)/s);
@@ -7719,17 +7927,12 @@ ${grammarContext}
         .replace(/【纠正】.+?(?=\n|$)/gs, '')
         .replace(/【语法】.+?(?=\n|$)/gs, '')
         .trim();
-      
-      const aiMsg = { 
-        id: Date.now() + 1, 
-        type: 'ai', 
-        text: cleanResponse,
-        correction: correctionMatch ? correctionMatch[1].trim() : null,
-        grammar: grammarMatch ? grammarMatch[1].trim() : null,
-        time: new Date().toISOString()
-      };
-      
-      state.messages.push(aiMsg);
+
+      aiMsg.text = cleanResponse;
+      aiMsg.correction = correctionMatch ? correctionMatch[1].trim() : null;
+      aiMsg.grammar = grammarMatch ? grammarMatch[1].trim() : null;
+      delete aiMsg.streaming;
+
       if (correctionMatch) {
         state.corrections++;
         // 保存到错误记录本
@@ -8474,6 +8677,15 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
         const container = document.getElementById('messages');
         if (container) container.scrollTop = container.scrollHeight;
       }, 100);
+    }
+
+    // 转义 HTML，供流式增量渲染时安全填充气泡
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     // 保存/创建用户
@@ -13288,7 +13500,7 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
             <div class="max-w-lg mx-auto space-y-4">
               ${state.messages.map(msg => renderMessage(msg, tutor)).join('')}
               
-              ${state.isLoading ? `
+              ${state.isLoading && !state.messages.some(m => m.streaming) ? `
                 <div class="flex justify-start fade-in">
                   <div class="card-premium p-4">
                     <div class="flex gap-2">
@@ -13386,6 +13598,50 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
             </div>
           ` : ''}
           
+          <!-- 🎯 跟读评分模态框 -->
+          ${state.shadowModal.show ? (() => {
+            const sm = state.shadowModal;
+            const grade = sm.score != null ? shadowGrade(sm.score) : null;
+            return `
+            <div class="fixed inset-0 flex items-center justify-center z-50 p-4" style="background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);" onclick="closeShadowModal()">
+              <div class="card-premium w-full max-w-sm scale-in" onclick="event.stopPropagation()">
+                <div class="p-5" style="border-bottom: 1px solid var(--border-subtle);">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-semibold flex items-center gap-2"><span>🎯</span><span>${t('shadowTitle')}</span></h3>
+                    <button onclick="closeShadowModal()" class="w-9 h-9 rounded-xl flex items-center justify-center btn-press" style="color: var(--text-tertiary);">✕</button>
+                  </div>
+                </div>
+                <div class="p-5 space-y-4">
+                  <div>
+                    <div class="text-xs mb-1.5" style="color: var(--text-tertiary);">${t('shadowTarget')}</div>
+                    <div class="text-sm leading-relaxed" style="color: var(--text-primary);">${escapeHtml(sm.targetText)}</div>
+                  </div>
+                  ${sm.score != null ? `
+                    <div class="text-center py-1">
+                      <div class="text-4xl font-bold" style="color: ${grade.color};">${sm.score}<span class="text-base" style="color: var(--text-tertiary);">/100</span></div>
+                      <div class="text-sm font-semibold mt-1" style="color: ${grade.color};">${t(grade.key)}</div>
+                    </div>
+                    <div class="p-3 rounded-xl text-sm leading-loose" style="background: rgba(255,255,255,0.04); border: 1px solid var(--border-subtle);">
+                      ${sm.words.map(w => `<span style="color:${w.ok ? 'var(--accent-green, #34d399)' : 'var(--accent-rose, #fb7185)'};font-weight:${w.ok ? '500' : '700'};">${escapeHtml(w.w)}</span>`).join(' ')}
+                    </div>
+                    ${sm.transcript ? `<div class="text-xs" style="color: var(--text-tertiary);">${t('shadowHeard')}：${escapeHtml(sm.transcript)}</div>` : `<div class="text-xs" style="color: var(--text-tertiary);">${t('shadowNoResult')}</div>`}
+                  ` : `
+                    <p class="text-sm text-center" style="color: var(--text-secondary);">${sm.listening ? '🎙️ ' + t('shadowListening') : t('shadowHint')}</p>
+                  `}
+                </div>
+                <div class="p-5 flex gap-3" style="border-top: 1px solid var(--border-subtle);">
+                  <button onclick="speakShadowTarget()" class="py-3.5 px-4 rounded-xl font-semibold btn-press" style="background: var(--bg-tertiary); border: 1px solid var(--border-subtle); color: var(--text-secondary);">🔊 ${t('read')}</button>
+                  ${sm.listening ? `
+                    <button onclick="stopShadowListen()" class="flex-1 py-3.5 rounded-xl font-semibold btn-press" style="background: rgba(244,63,94,0.2); color: var(--accent-rose, #fb7185);">⏹ ${t('stop')}</button>
+                  ` : `
+                    <button onclick="startShadowListen()" class="flex-1 py-3.5 rounded-xl font-semibold btn-press" style="background: linear-gradient(135deg, rgba(59,130,246,0.35) 0%, rgba(96,165,250,0.2) 100%); color: var(--accent-blue-light, #60a5fa);">🎙️ ${sm.score != null ? t('shadowRetry') : t('shadowStart')}</button>
+                  `}
+                </div>
+              </div>
+            </div>
+            `;
+          })() : ''}
+          
           <!-- 输入区 -->
           <div class="p-3 safe-bottom" style="background: var(--bg-secondary); border-top: 1px solid var(--border-subtle);">
             <div class="max-w-lg mx-auto">
@@ -13458,12 +13714,12 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
                 ${messageContent}
               </div>
               
-              ${!isUser ? `
+              ${!isUser && !msg.streaming ? `
                 <p class="text-xs mt-1 px-1" style="color: var(--text-tertiary);">💡 ${t('tapWordToSave')}</p>
               ` : ''}
               
               <!-- AI消息工具栏 - 始终显示 -->
-              ${!isUser ? `
+              ${!isUser && !msg.streaming ? `
                 <div class="flex gap-2 mt-2" id="tools-${msg.id}">
                   <button onclick="handleSpeakClick(${msg.id})" class="flex-1 py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 btn-press text-xs font-medium" style="background: var(--bg-tertiary); border: 1px solid var(--border-subtle); color: var(--text-secondary);">
                     <span class="w-4 h-4">${icons.volume}</span>
@@ -13476,6 +13732,10 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
                   <button onclick="openVocabModalFromSelection(${msg.id})" class="flex-1 py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 btn-press text-xs font-medium" style="background: var(--bg-tertiary); border: 1px solid var(--border-subtle); color: var(--text-secondary);">
                     <span class="w-4 h-4">${icons.book}</span>
                     <span>${t('addToVocab')}</span>
+                  </button>
+                  <button onclick="openShadowModal(${msg.id})" class="flex-1 py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 btn-press text-xs font-medium" style="background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.25); color: var(--accent-blue-light, #60a5fa);">
+                    <span class="w-4 h-4">🎯</span>
+                    <span>${t('shadowBtn')}</span>
                   </button>
                 </div>
               ` : ''}
@@ -15282,52 +15542,94 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
       render();
     }
     
-    // 调度提醒
+    // 计算距离目标时间的毫秒数（若今天已过，则顺延到明天）
+    function nextReminderDelay(targetTime) {
+      const now = new Date();
+      const [hours, minutes] = targetTime.split(':').map(Number);
+      const target = new Date();
+      target.setHours(hours, minutes, 0, 0);
+      let delay = target - now;
+      if (delay <= 0) delay += 24 * 60 * 60 * 1000;
+      return delay;
+    }
+    
+    // 调度提醒：前台用 setTimeout，并在回到前台时做补偿检查
+    // 注意：浏览器会挂起/节流后台标签页的定时器，无法在 App 关闭时准时触发
     function scheduleReminder(targetTime) {
       if (window.reminderTimeout) {
         clearTimeout(window.reminderTimeout);
       }
       
-      const now = new Date();
-      const [hours, minutes] = targetTime.split(':').map(Number);
-      const target = new Date();
-      target.setHours(hours, minutes, 0, 0);
-      
-      // 如果今天的时间已过，设置为明天
-      if (target <= now) {
-        target.setDate(target.getDate() + 1);
-      }
-      
-      const delay = target - now;
+      const delay = nextReminderDelay(targetTime);
       
       window.reminderTimeout = setTimeout(() => {
         sendStudyReminder();
         // 设置下一天的提醒
         scheduleReminder(targetTime);
       }, delay);
+      
+      // 立即补偿：若今天已过点且尚未提醒，回到前台时补发一次
+      checkReminderCatchUp(targetTime);
+    }
+    
+    // 前台补偿：回到 App 时检查是否错过了提醒
+    function checkReminderCatchUp(targetTime) {
+      if (!state.user) return;
+      if (checkNotificationPermission() !== 'granted') return;
+      
+      const now = new Date();
+      const [hours, minutes] = targetTime.split(':').map(Number);
+      const target = new Date();
+      target.setHours(hours, minutes, 0, 0);
+      if (now < target) return; // 还没到点
+      
+      const todayKey = new Date().toDateString();
+      const settings = Storage.getUserData(state.user.id, 'reminderSettings', {});
+      if (settings.lastFiredDate === todayKey) return; // 今天已提醒过
+      
+      sendStudyReminder();
     }
     
     // 发送学习提醒
-    function sendStudyReminder() {
-      if (Notification.permission !== 'granted') return;
+    async function sendStudyReminder() {
+      if (!state.user) return;
+      if (checkNotificationPermission() !== 'granted') return;
       
       // 检查今天是否已完成目标
       const today = new Date().toDateString();
       const todayCheckedIn = state.checkinDays.includes(today);
+      if (todayCheckedIn) return;
       
-      if (!todayCheckedIn) {
-        const notification = new Notification(t('reminderTitle'), {
-          body: t('reminderBody'),
-          icon: '📚',
-          tag: 'study-reminder',
-          requireInteraction: true
-        });
-        
-        notification.onclick = () => {
-          window.focus();
-          notification.close();
-        };
-      }
+      await showStudyNotification(t('reminderTitle'), t('reminderBody'));
+      
+      // 记录今天已提醒，避免前台补偿重复发送
+      const settings = Storage.getUserData(state.user.id, 'reminderSettings', {});
+      settings.lastFiredDate = today;
+      Storage.setUserData(state.user.id, 'reminderSettings', settings);
+    }
+    
+    // 显示通知：优先走 Service Worker（移动端 / iOS 兼容），失败再降级
+    async function showStudyNotification(title, body) {
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && reg.showNotification) {
+            await reg.showNotification(title, {
+              body,
+              tag: 'study-reminder',
+              icon: './icon-192.png',
+              badge: './icon-192.png',
+              requireInteraction: true
+            });
+            return true;
+          }
+        }
+      } catch (e) { console.log('SW notification failed:', e); }
+      try {
+        new Notification(title, { body, icon: './icon-192.png', tag: 'study-reminder', requireInteraction: true });
+        return true;
+      } catch (e) { console.log('Notification failed:', e); }
+      return false;
     }
     
     // 初始化提醒（页面加载时调用）
@@ -15337,6 +15639,16 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
       const settings = Storage.getUserData(state.user.id, 'reminderSettings', {});
       if (settings.enabled && settings.time) {
         scheduleReminder(settings.time);
+        
+        // 回到前台时重新校准（后台定时器会被节流/挂起）
+        if (!window._reminderVisibilityBound) {
+          window._reminderVisibilityBound = true;
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState !== 'visible') return;
+            const s = Storage.getUserData(state.user?.id, 'reminderSettings', {});
+            if (s.enabled && s.time) scheduleReminder(s.time);
+          });
+        }
       }
     }
     

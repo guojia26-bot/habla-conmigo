@@ -1,3 +1,4 @@
 node_modules/
 _*
+!api/_ratelimit.js
 *.log
