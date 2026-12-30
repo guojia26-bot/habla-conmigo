@@ -5488,7 +5488,7 @@ REGLAS:
         { id: 'cit_igualdad', word: 'igualdad', meaning: '平等', image: '🤝', example: 'La igualdad ante la ley.', exampleZh: '法律面前人人平等。', tags: ['宪法'] },
         { id: 'cit_pluralismo', word: 'pluralismo', meaning: '多元主义', image: '🌈', example: 'El pluralismo político.', exampleZh: '政治多元主义。', tags: ['宪法'] },
         { id: 'cit_referendum', word: 'referéndum', meaning: '公投', image: '🗳️', example: 'Se convocó un referéndum.', exampleZh: '举行了公投。', tags: ['宪法'] },
-        { id: 'cit_sufragio', word: 'sufragio', meaning: '选举权', image: '✋', example: 'El sufragio universal.', exampleZh: '普选权。', tags: ['宪法'] },
+        { id: 'cit_sufragio_2', word: 'sufragio', meaning: '选举权', image: '✋', example: 'El sufragio universal.', exampleZh: '普选权。', tags: ['宪法'] },
         // 历史补充
         { id: 'cit_reconquista', word: 'Reconquista', meaning: '收复失地运动', image: '⚔️', example: 'La Reconquista duró 800 años.', exampleZh: '收复失地运动持续了800年。', tags: ['历史'] },
         { id: 'cit_descubrimiento', word: 'descubrimiento', meaning: '发现', image: '🌎', example: 'El descubrimiento de América en 1492.', exampleZh: '1492年发现美洲。', tags: ['历史'] },
@@ -5504,11 +5504,11 @@ REGLAS:
         // 地理补充
         { id: 'cit_peninsula', word: 'península', meaning: '半岛', image: '🗺️', example: 'La Península Ibérica.', exampleZh: '伊比利亚半岛。', tags: ['地理'] },
         { id: 'cit_estrecho', word: 'estrecho', meaning: '海峡', image: '🌊', example: 'El Estrecho de Gibraltar.', exampleZh: '直布罗陀海峡。', tags: ['地理'] },
-        { id: 'cit_meseta', word: 'meseta', meaning: '高原', image: '🏔️', example: 'La Meseta Central.', exampleZh: '中央高原。', tags: ['地理'] },
+        { id: 'cit_meseta_2', word: 'meseta', meaning: '高原', image: '🏔️', example: 'La Meseta Central.', exampleZh: '中央高原。', tags: ['地理'] },
         { id: 'cit_cordillera', word: 'cordillera', meaning: '山脉', image: '⛰️', example: 'Los Pirineos son una cordillera.', exampleZh: '比利牛斯山是一条山脉。', tags: ['地理'] },
         { id: 'cit_archipiélago', word: 'archipiélago', meaning: '群岛', image: '🏝️', example: 'El archipiélago canario.', exampleZh: '加那利群岛。', tags: ['地理'] },
-        { id: 'cit_rio_ebro', word: 'Ebro', meaning: '埃布罗河', image: '🌊', example: 'El Ebro es el río más caudaloso.', exampleZh: '埃布罗河是水量最大的河。', tags: ['地理'] },
-        { id: 'cit_rio_tajo', word: 'Tajo', meaning: '塔霍河', image: '🌊', example: 'El Tajo es el río más largo.', exampleZh: '塔霍河是最长的河。', tags: ['地理'] },
+        { id: 'cit_ebro', word: 'Ebro', meaning: '埃布罗河', image: '🌊', example: 'El Ebro es el río más caudaloso.', exampleZh: '埃布罗河是水量最大的河。', tags: ['地理'] },
+        { id: 'cit_tajo', word: 'Tajo', meaning: '塔霍河', image: '🌊', example: 'El Tajo es el río más largo.', exampleZh: '塔霍河是最长的河。', tags: ['地理'] },
         { id: 'cit_sierra', word: 'sierra', meaning: '山脉/锯', image: '🏔️', example: 'Sierra Nevada.', exampleZh: '内华达山脉。', tags: ['地理'] },
         { id: 'cit_costa', word: 'costa', meaning: '海岸', image: '🏖️', example: 'La Costa del Sol.', exampleZh: '太阳海岸。', tags: ['地理'] },
         { id: 'cit_frontera', word: 'frontera', meaning: '边境', image: '🚧', example: 'La frontera con Francia.', exampleZh: '与法国的边境。', tags: ['地理'] },
@@ -8959,6 +8959,9 @@ REGLAS:
       return out;
     }
 
+    // 全量词库（去重后的唯一真源）—— 详情/复习/错题/重点/闯关等共用，避免重复词条
+    const ALL_WORDS = dedupeWords([...A1_WORDS, ...A1_EXT, ...A1_EXT_2, ...A2_WORDS, ...A2_EXT, ...A2_EXT_2, ...A2_EXT_3, ...B1_WORDS, ...B1_EXT, ...B1_EXT_2, ...B1_EXT_3, ...B1_EXT_4, ...CITIZENSHIP_WORDS, ...CITIZENSHIP_EXT, ...CITIZENSHIP_EXT_2]);
+
     function getWordBook(bookId) {
       let list;
       switch(bookId) {
@@ -9358,7 +9361,7 @@ ${grammarContext}
 1. 根据学生的${user.level}水平调整词汇和句子难度
 2. 真正理解并回应学生说的内容
 3. 保持角色性格一致
-4. 语法错误务必用【纠正】格式指出
+4. ${user.strictMode ? '严格纠错模式：任何语法、拼写、用词错误都必须用【纠正】格式指出' : '只在出现明显语法或用词错误时才用【纠正】格式指出，轻微小错可忽略以保持对话自然流畅'}
 5. ${user.level === 'A1' || user.level === 'A2' ? '多给重要词汇加上(中文翻译)' : '只给生僻词加翻译'}`;
       }
 
@@ -9446,6 +9449,10 @@ ${grammarContext}
       render();
       scrollToBottom();
       speak(cleanResponse);
+      // 根据“显示翻译”设置，自动翻译本条 AI 回复
+      if (state.user?.autoTranslate && cleanResponse) {
+        getTranslation(aiMsg.id, cleanResponse);
+      }
     }
     
     // 保存错误到记录本
@@ -12242,7 +12249,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
     // 单词详情页
     function renderWordDetail() {
       const wordId = state.wordSlash.detailWordId;
-      const allWords = [...A1_WORDS, ...A1_EXT, ...A1_EXT_2, ...A2_WORDS, ...A2_EXT, ...A2_EXT_2, ...A2_EXT_3, ...B1_WORDS, ...B1_EXT, ...B1_EXT_2, ...B1_EXT_3, ...B1_EXT_4, ...CITIZENSHIP_WORDS, ...CITIZENSHIP_EXT, ...CITIZENSHIP_EXT_2];
+      const allWords = ALL_WORDS;
       const word = allWords.find(w => w.id === wordId);
       
       if (!word) {
@@ -12838,7 +12845,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
         type = '词根'; accentColor = 'purple'; glowClass = 'glow-purple';
       }
       
-      const allWords = [...A1_WORDS, ...A1_EXT, ...A1_EXT_2, ...A2_WORDS, ...A2_EXT, ...A2_EXT_2, ...A2_EXT_3, ...B1_WORDS, ...B1_EXT, ...B1_EXT_2, ...B1_EXT_3, ...B1_EXT_4, ...CITIZENSHIP_WORDS, ...CITIZENSHIP_EXT, ...CITIZENSHIP_EXT_2];
+      const allWords = ALL_WORDS;
       const relatedWords = allWords.filter(w => {
         const rootPattern = rootData.root.replace(/[-\/]/g, '').toLowerCase();
         return w.word.toLowerCase().includes(rootPattern.slice(0, 3));
@@ -13410,7 +13417,7 @@ ${starText}
     
     // 单独练习某个单词
     function startSingleWordLearning(wordId) {
-      const allWords = [...A1_WORDS, ...A1_EXT, ...A1_EXT_2, ...A2_WORDS, ...A2_EXT, ...A2_EXT_2, ...A2_EXT_3, ...B1_WORDS, ...B1_EXT, ...B1_EXT_2, ...B1_EXT_3, ...B1_EXT_4, ...CITIZENSHIP_WORDS, ...CITIZENSHIP_EXT, ...CITIZENSHIP_EXT_2];
+      const allWords = ALL_WORDS;
       const word = allWords.find(w => w.id === wordId);
       
       if (!word) return;
@@ -13728,7 +13735,7 @@ ${starText}
                       ${state.wordSettings.currentBook === b.id ? '<span style="color: var(--accent-blue-light);">✓</span>' : ''}
                     </div>
                     <div class="text-xs mb-1" style="color: var(--text-tertiary);">${displayDesc}</div>
-                    <div class="text-sm font-bold" style="color: var(--accent-blue-light);">${b.count} ${t('wordsCount')}</div>
+                    <div class="text-sm font-bold" style="color: var(--accent-blue-light);">${getWordBook(b.id).length} ${t('wordsCount')}</div>
                   </button>
                 `}).join('')}
               </div>
@@ -14349,7 +14356,7 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
     
     // 错题集页面
     function renderWrongBook() {
-      const allWords = [...A1_WORDS, ...A1_EXT, ...A1_EXT_2, ...A2_WORDS, ...A2_EXT, ...A2_EXT_2, ...A2_EXT_3, ...B1_WORDS, ...B1_EXT, ...B1_EXT_2, ...B1_EXT_3, ...B1_EXT_4, ...CITIZENSHIP_WORDS, ...CITIZENSHIP_EXT, ...CITIZENSHIP_EXT_2];
+      const allWords = ALL_WORDS;
       const wrongWords = state.wrongWordBook
         .map(id => allWords.find(w => w.id === id))
         .filter(w => w);
@@ -14437,7 +14444,7 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
     
     // 开始错题练习
     function startWrongBookLearning() {
-      const allWords = [...A1_WORDS, ...A1_EXT, ...A1_EXT_2, ...A2_WORDS, ...A2_EXT, ...A2_EXT_2, ...A2_EXT_3, ...B1_WORDS, ...B1_EXT, ...B1_EXT_2, ...B1_EXT_3, ...B1_EXT_4, ...CITIZENSHIP_WORDS, ...CITIZENSHIP_EXT, ...CITIZENSHIP_EXT_2];
+      const allWords = ALL_WORDS;
       const wrongWords = state.wrongWordBook
         .map(id => allWords.find(w => w.id === id))
         .filter(w => w);
@@ -14473,7 +14480,7 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
     
     // 重点词汇页面
     function renderStarredWords() {
-      const allWords = [...A1_WORDS, ...A1_EXT, ...A1_EXT_2, ...A2_WORDS, ...A2_EXT, ...A2_EXT_2, ...A2_EXT_3, ...B1_WORDS, ...B1_EXT, ...B1_EXT_2, ...B1_EXT_3, ...B1_EXT_4, ...CITIZENSHIP_WORDS, ...CITIZENSHIP_EXT, ...CITIZENSHIP_EXT_2];
+      const allWords = ALL_WORDS;
       const starredWords = state.starredWords
         .map(id => allWords.find(w => w.id === id))
         .filter(w => w);
@@ -14551,7 +14558,7 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
     
     // 开始重点词汇练习
     function startStarredLearning() {
-      const allWords = [...A1_WORDS, ...A1_EXT, ...A1_EXT_2, ...A2_WORDS, ...A2_EXT, ...A2_EXT_2, ...A2_EXT_3, ...B1_WORDS, ...B1_EXT, ...B1_EXT_2, ...B1_EXT_3, ...B1_EXT_4, ...CITIZENSHIP_WORDS, ...CITIZENSHIP_EXT, ...CITIZENSHIP_EXT_2];
+      const allWords = ALL_WORDS;
       const starredWords = state.starredWords
         .map(id => allWords.find(w => w.id === id))
         .filter(w => w);
@@ -16655,7 +16662,7 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
                     <span class="text-sm" style="color: var(--text-secondary);">${t('showTranslation')}</span>
                     <input id="settingAutoTrans" type="checkbox" class="w-5 h-5 rounded accent-blue-500" ${user.autoTranslate ? 'checked' : ''}>
                   </label>
-                  <label class="flex items-center justify-between p-3 rounded-xl cursor-pointer" style="background: var(--bg-secondary);">
+                  <label class="flex items-center justify-between p-3 rounded-xl cursor-pointer" style="background: var(--bg-tertiary);">
                     <span class="text-sm" style="color: var(--text-secondary);">${t('strictMode')}</span>
                     <input id="settingStrict" type="checkbox" class="w-5 h-5 rounded accent-blue-500" ${user.strictMode ? 'checked' : ''}>
                   </label>
@@ -16859,11 +16866,11 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
                   </div>
                   <div class="flex justify-between items-center p-2 rounded-lg">
                     <span style="color: var(--text-tertiary);">${t('wordList')}</span>
-                    <span class="font-semibold">1,953 ${t('words')}</span>
+                    <span class="font-semibold">${ALL_WORDS.length.toLocaleString()} ${t('words')}</span>
                   </div>
                   <div class="flex justify-between items-center p-2 rounded-lg">
                     <span style="color: var(--text-tertiary);">${state.language === 'en' ? 'Updated' : '更新日期'}</span>
-                    <span class="font-semibold">2025-12-24</span>
+                    <span class="font-semibold">2026-12-30</span>
                   </div>
                 </div>
               </div>
