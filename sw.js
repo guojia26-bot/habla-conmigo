@@ -1,5 +1,7 @@
 // Habla Service Worker —— 真正的离线可用缓存
-const CACHE_NAME = 'habla-v9';
+const CACHE_NAME = 'habla-v10';
+// 高清语音音频缓存（由前端 speakHD/prefetchHD 写入），升级 SW 时保留
+const TTS_CACHE = 'habla-tts-v1';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 // 需要一起离线缓存的外部依赖（样式/字体）
 const CDN_HOSTS = ['cdn.tailwindcss.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
@@ -51,7 +53,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== TTS_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

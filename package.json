@@ -1,0 +1,9 @@
+{
+  "name": "habla-conmigo",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "msedge-tts": "^2.1.1",
+    "ws": "^8.18.0"
+  }
+}

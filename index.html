@@ -1537,6 +1537,10 @@
         slow: '慢',
         fast: '快',
         volume: '音量',
+        ttsEngine: '语音引擎',
+        ttsEngineBrowser: '本地语音',
+        ttsEngineHD: '高清语音',
+        ttsEngineDesc: '高清语音为在线神经音色，音质更佳、音量更大，需联网',
         appearance: '外观设置',
         lightMode: '浅色模式',
         lightModeDesc: '切换浅色/深色主题',
@@ -2289,6 +2293,10 @@
         slow: 'Slow',
         fast: 'Fast',
         volume: 'Volume',
+        ttsEngine: 'Voice Engine',
+        ttsEngineBrowser: 'Local',
+        ttsEngineHD: 'HD Neural',
+        ttsEngineDesc: 'HD uses online neural voices — better quality and louder, needs internet',
         appearance: 'Appearance',
         lightMode: 'Light Mode',
         lightModeDesc: 'Switch light/dark theme',
@@ -7350,11 +7358,30 @@ REGLAS:
       return es.slice().sort((a, b) => score(b) - score(a))[0];
     }
     
-    function speak(text) {
+    // ==================== 发音引擎（统一入口） ====================
+    // 默认「本地语音」（浏览器 speechSynthesis，离线可用、零延迟）；
+    // 可选「高清语音」（后端 Edge 神经语音，音质更佳、音量可控，需联网）。
+    let _hdAudio = null;   // 复用的高清音频元素
+    let _hdSeq = 0;        // 播放序号，用于打断上一次未完成的合成
+    
+    function cleanSpeechText(text) {
+      return String(text || '').replace(/【.+?】/g, '').replace(/\([^)]*\)/g, '').trim();
+    }
+    
+    // 高清引擎音色（与本地音色的性别偏好保持一致）
+    function hdVoiceName() {
+      const preferFemale = state.tutor ? ['maria', 'sofia'].includes(state.tutor.id) : true;
+      return preferFemale ? 'es-ES-ElviraNeural' : 'es-ES-AlvaroNeural';
+    }
+    
+    function ttsCacheKey(clean, voice, rate) {
+      return '/api/tts?k=' + encodeURIComponent(voice + '|' + rate + '|' + clean);
+    }
+    
+    // 本地浏览器语音
+    function speakBrowser(clean) {
       if (!('speechSynthesis' in window)) return;
       try { speechSynthesis.cancel(); } catch (e) {}
-      
-      const clean = String(text || '').replace(/【.+?】/g, '').replace(/\([^)]*\)/g, '').trim();
       if (!clean) return;
       
       const u = new SpeechSynthesisUtterance(clean);
@@ -7378,6 +7405,93 @@ REGLAS:
       }
       
       speechSynthesis.speak(u);
+    }
+    
+    // 高清在线语音：命中缓存直接播放，否则请求后端合成；失败自动降级本地语音
+    function speakHD(clean) {
+      if (!clean) return;
+      const voice = hdVoiceName();
+      const rate = state.user?.speechRate || 0.85;
+      const volume = Math.max(0, Math.min(1, (typeof state.user?.speechVolume === 'number') ? state.user.speechVolume : 1.0));
+      const key = ttsCacheKey(clean, voice, rate);
+      const seq = ++_hdSeq;
+      
+      const play = (blob) => {
+        if (seq !== _hdSeq) return; // 已被新的发音打断
+        try { if (_hdAudio) _hdAudio.pause(); } catch (e) {}
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        _hdAudio = audio;
+        audio.volume = volume; // 高清引擎可独立控制音量，真正解决"声音小"
+        audio.onended = () => { try { URL.revokeObjectURL(url); } catch (e) {} };
+        audio.play().catch(() => { speakBrowser(clean); });
+      };
+      
+      (async () => {
+        try {
+          if ('caches' in window) {
+            try {
+              const cache = await caches.open('habla-tts-v1');
+              const hit = await cache.match(key);
+              if (hit) { play(await hit.blob()); return; }
+            } catch (e) {}
+          }
+          const resp = await fetch('/api/tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: clean, voice, rate })
+          });
+          if (!resp.ok) throw new Error('http ' + resp.status);
+          const blob = await resp.blob();
+          if (!blob || blob.size < 100) throw new Error('empty');
+          if ('caches' in window) {
+            try {
+              const cache = await caches.open('habla-tts-v1');
+              await cache.put(key, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg' } }));
+            } catch (e) {}
+          }
+          play(blob);
+        } catch (e) {
+          if (seq === _hdSeq) speakBrowser(clean); // 降级，保证有声音
+        }
+      })();
+    }
+    
+    // 预取：提前合成并写入缓存，点击时立即出声
+    function prefetchHD(text) {
+      if ((state.user?.ttsEngine || 'browser') !== 'hd') return;
+      const clean = cleanSpeechText(text);
+      if (!clean || !('caches' in window)) return;
+      const voice = hdVoiceName();
+      const rate = state.user?.speechRate || 0.85;
+      const key = ttsCacheKey(clean, voice, rate);
+      (async () => {
+        try {
+          const cache = await caches.open('habla-tts-v1');
+          if (await cache.match(key)) return;
+          const resp = await fetch('/api/tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: clean, voice, rate })
+          });
+          if (!resp.ok) return;
+          const blob = await resp.blob();
+          if (!blob || blob.size < 100) return;
+          await cache.put(key, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg' } }));
+        } catch (e) {}
+      })();
+    }
+    
+    // 全局发音入口：按设置分发到本地或高清引擎
+    function speak(text) {
+      const clean = cleanSpeechText(text);
+      if (!clean) return;
+      if ((state.user?.ttsEngine || 'browser') === 'hd') {
+        try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+        speakHD(clean);
+      } else {
+        speakBrowser(clean);
+      }
     }
     
     // 在设置页试听当前语速/音量下的西语发音
@@ -8851,7 +8965,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
       const strictMode = document.getElementById('strictMode').checked;
       
       // 创建新用户
-      saveUser({ name, level, autoTranslate, strictMode, speechRate: 0.85, speechVolume: 1.0 }, true);
+      saveUser({ name, level, autoTranslate, strictMode, speechRate: 0.85, speechVolume: 1.0, ttsEngine: 'browser' }, true);
       state.view = 'home';
       render();
     }
@@ -10451,6 +10565,10 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
       if (A2_WORDS.find(w => w.id === wordId)) wordSource = 'A2';
       else if (B1_WORDS.find(w => w.id === wordId)) wordSource = 'B1';
       else if (CITIZENSHIP_WORDS.find(w => w.id === wordId)) wordSource = '入籍';
+      
+      // 高清引擎下预取单词与例句音频，点击时立即出声
+      prefetchHD(word.word);
+      if (word.example) prefetchHD(word.example);
       
       const icons = {
         back: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>`,
@@ -14867,6 +14985,22 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
                   </div>
                   
                   <div class="pt-2">
+                    <label class="text-xs font-medium mb-3 block" style="color: var(--text-tertiary);">${t('ttsEngine')}</label>
+                    <div class="grid grid-cols-2 gap-2">
+                      <button type="button" onclick="document.getElementById('settingTtsEngine').value='browser';document.querySelectorAll('.tts-engine-btn').forEach(b=>{b.style.background='var(--bg-tertiary)';b.style.borderColor='var(--border-default)'});this.style.background='rgba(59,130,246,0.15)';this.style.borderColor='rgba(96,165,250,0.3)'"
+                        class="tts-engine-btn p-3 rounded-xl text-center text-sm font-medium btn-press" style="background: ${(user.ttsEngine || 'browser') === 'browser' ? 'rgba(59,130,246,0.15)' : 'var(--bg-tertiary)'}; border: 1px solid ${(user.ttsEngine || 'browser') === 'browser' ? 'rgba(96,165,250,0.3)' : 'var(--border-default)'};">
+                        🔈 ${t('ttsEngineBrowser')}
+                      </button>
+                      <button type="button" onclick="document.getElementById('settingTtsEngine').value='hd';document.querySelectorAll('.tts-engine-btn').forEach(b=>{b.style.background='var(--bg-tertiary)';b.style.borderColor='var(--border-default)'});this.style.background='rgba(59,130,246,0.15)';this.style.borderColor='rgba(96,165,250,0.3)'"
+                        class="tts-engine-btn p-3 rounded-xl text-center text-sm font-medium btn-press" style="background: ${user.ttsEngine === 'hd' ? 'rgba(59,130,246,0.15)' : 'var(--bg-tertiary)'}; border: 1px solid ${user.ttsEngine === 'hd' ? 'rgba(96,165,250,0.3)' : 'var(--border-default)'};">
+                        ✨ ${t('ttsEngineHD')}
+                      </button>
+                    </div>
+                    <p class="text-xs mt-2" style="color: var(--text-tertiary);">${t('ttsEngineDesc')}</p>
+                    <input type="hidden" id="settingTtsEngine" value="${user.ttsEngine || 'browser'}">
+                  </div>
+                  
+                  <div class="pt-2">
                     <label class="text-xs font-medium mb-2 block" style="color: var(--text-tertiary);">${t('speechRate')}</label>
                     <input id="settingSpeechRate" type="range" min="0.5" max="1.2" step="0.05" value="${user.speechRate || 0.85}"
                       class="w-full accent-blue-500" oninput="document.getElementById('rateValue').textContent=this.value">
@@ -15084,9 +15218,10 @@ ${t('longestStreakDays').replace('{count}', streak.longestStreak)}
       const speechRate = parseFloat(document.getElementById('settingSpeechRate').value);
       const speechVolume = parseFloat(document.getElementById('settingSpeechVolume').value);
       const transLang = document.getElementById('settingTransLang').value;
+      const ttsEngine = document.getElementById('settingTtsEngine').value;
       
       // 更新现有用户，不是创建新用户
-      saveUser({ ...state.user, name, level, autoTranslate, strictMode, speechRate, speechVolume, transLang }, false);
+      saveUser({ ...state.user, name, level, autoTranslate, strictMode, speechRate, speechVolume, transLang, ttsEngine }, false);
       state.view = 'home';
       render();
     }
