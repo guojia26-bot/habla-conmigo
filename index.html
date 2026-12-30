@@ -5435,8 +5435,6 @@ REGLAS:
         { id: 'cit_estrecho', word: 'estrecho', meaning: '海峡', image: '🌊', example: 'El Estrecho de Gibraltar.', exampleZh: '直布罗陀海峡。', tags: ['地理'] },
         { id: 'cit_cordillera', word: 'cordillera', meaning: '山脉', image: '⛰️', example: 'Los Pirineos son una cordillera.', exampleZh: '比利牛斯山是一条山脉。', tags: ['地理'] },
         { id: 'cit_archipiélago', word: 'archipiélago', meaning: '群岛', image: '🏝️', example: 'El archipiélago canario.', exampleZh: '加那利群岛。', tags: ['地理'] },
-        { id: 'cit_ebro', word: 'Ebro', meaning: '埃布罗河', image: '🌊', example: 'El Ebro es el río más caudaloso.', exampleZh: '埃布罗河是水量最大的河。', tags: ['地理'] },
-        { id: 'cit_tajo', word: 'Tajo', meaning: '塔霍河', image: '🌊', example: 'El Tajo es el río más largo.', exampleZh: '塔霍河是最长的河。', tags: ['地理'] },
         { id: 'cit_sierra', word: 'sierra', meaning: '山脉/锯', image: '🏔️', example: 'Sierra Nevada.', exampleZh: '内华达山脉。', tags: ['地理'] },
         { id: 'cit_costa', word: 'costa', meaning: '海岸', image: '🏖️', example: 'La Costa del Sol.', exampleZh: '太阳海岸。', tags: ['地理'] },
         // 文化传统补充
@@ -10495,7 +10493,7 @@ ${grammarContext ? '2. 开始语法课的教学' : '2. 自然地带入场景'}
             <div class="flex gap-3 mb-4">
               <button onclick="speak('${word.word}')" class="flex-1 p-3 rounded-xl flex items-center justify-center gap-2 btn-press card-premium">
                 <span class="w-5 h-5" style="color: var(--accent-blue-light);">${icons.volume}</span>
-                <span${t('playPronunciation')}</span>
+                <span>${t('playPronunciation')}</span>
               </button>
               <button onclick="toggleStarWord('${wordId}')" class="flex-1 p-3 rounded-xl flex items-center justify-center gap-2 btn-press card-premium">
                 <span class="w-5 h-5" style="color: var(--accent-amber);">${icons.star}</span>
